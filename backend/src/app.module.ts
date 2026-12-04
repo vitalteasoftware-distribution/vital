@@ -44,6 +44,8 @@ import { ReportsController } from './modules/reports/reports.controller';
 import { RoleSeeder } from './database/role-seeder';
 import { PlansService } from './modules/plans/plans.service';
 import { PlansController } from './modules/plans/plans.controller';
+import { FieldService } from './modules/field/field.service';
+import { FieldController } from './modules/field/field.controller';
 
 @Module({
   imports: [
@@ -67,11 +69,11 @@ import { PlansController } from './modules/plans/plans.controller';
   controllers: [
     HealthController, AuthController, UsersController, RbacController, OrgController,
     ProductsController, SettingsController, AuditController, ImportsController,
-    StockController, TransfersController, SchemesController, OrdersController, FilesController, PaymentsController, ClaimsController, ReportsController, PlansController,
+    StockController, TransfersController, SchemesController, OrdersController, FilesController, PaymentsController, ClaimsController, ReportsController, PlansController, FieldController,
   ],
   providers: [
     AuthService, AuditService, SettingsService, ScopeService, OrgService, UsersService, ProductsService, LedgerService, ImportsService,
-    StockService, TransfersService, SchemesService, OrdersService, FilesService, PaymentsService, ClaimsService, ReportsService, RoleSeeder, PlansService,
+    StockService, TransfersService, SchemesService, OrdersService, FilesService, PaymentsService, ClaimsService, ReportsService, RoleSeeder, PlansService, FieldService,
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_FILTER, useClass: AppErrorFilter },
   ],

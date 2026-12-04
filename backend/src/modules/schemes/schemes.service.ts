@@ -115,66 +115,70 @@ export class SchemesService {
   }
 
   /** Primary schemes valid for this distributor on this date. */
-  async applicable(distributor: { id: string; zoneId: string }, date: string): Promise<Scheme[]> {
+  async applicable(distributor: { id: string; zoneId: string }, date: string, level: 'primary' | 'trade' = 'primary'): Promise<Scheme[]> {
     return this.repo
       .createQueryBuilder('s')
-      .where(`s.active AND s.level = 'primary' AND :d BETWEEN s.start_date AND s.end_date`, { d: date })
+      .where(`s.active AND s.level = :level AND :d BETWEEN s.start_date AND s.end_date`, { d: date, level })
       .andWhere(`(cardinality(s.zone_ids) = 0 OR :z = ANY(s.zone_ids))`, { z: distributor.zoneId })
       .andWhere(`(cardinality(s.distributor_ids) = 0 OR :dist = ANY(s.distributor_ids))`, { dist: distributor.id })
       .getMany();
   }
 
-  /**
-   * Applies schemes to priced order lines.
-   * All combinable schemes apply together. A non-combinable scheme applies alone, and only when its
-   * benefit is larger than all combinable schemes together; the best one wins.
-   */
   evaluate(schemes: Scheme[], lines: PricedLine[], freeUnitPrice: (productId: string) => number): SchemeResult {
-    const single = (s: Scheme) => {
-      const disc = lines.map(() => 0);
-      const free: SchemeResult['freeLines'] = [];
-      let benefit = 0;
-      const qualifies = (l: PricedLine) => !s.productIds.length || s.productIds.includes(l.productId);
-      const r = s.rule as Record<string, number | string>;
-      if (s.type === 'free_goods') {
-        lines.forEach((l) => {
-          if (!qualifies(l)) return;
-          const qty = Math.floor(l.qtyOuter / (r.buyQty as number)) * (r.freeQty as number);
-          if (qty > 0) {
-            const productId = (r.freeProductId as string) || l.productId;
-            free.push({ productId, qtyOuter: qty, schemeId: s.id });
-            benefit += qty * freeUnitPrice(productId);
-          }
-        });
-      } else if (s.type === 'percent') {
-        lines.forEach((l, i) => {
-          if (qualifies(l)) disc[i] = Math.round((l.qtyOuter * l.unitPrice * (r.percent as number)) / 100);
-        });
-      } else if (s.type === 'flat_per_outer') {
-        lines.forEach((l, i) => {
-          if (qualifies(l)) disc[i] = Math.min(l.qtyOuter * l.unitPrice, l.qtyOuter * toPaisa(r.amount as number));
-        });
-      } else if (s.type === 'order_percent') {
-        const gross = lines.reduce((a, l) => a + l.qtyOuter * l.unitPrice, 0);
-        if (gross >= toPaisa(r.minOrderValue as number)) {
-          lines.forEach((l, i) => (disc[i] = Math.round((l.qtyOuter * l.unitPrice * (r.percent as number)) / 100)));
-        }
-      }
-      benefit += disc.reduce((a, b) => a + b, 0);
-      return { disc, free, benefit };
-    };
-
-    const results = schemes.map((s) => ({ s, ...single(s) })).filter((x) => x.benefit > 0);
-    const combinable = results.filter((x) => x.s.combinable);
-    const sumCombinable = combinable.reduce((a, x) => a + x.benefit, 0);
-    const bestAlone = results.filter((x) => !x.s.combinable).sort((a, b) => b.benefit - a.benefit)[0];
-    const chosen = bestAlone && bestAlone.benefit > sumCombinable ? [bestAlone] : combinable;
-
-    const lineDiscounts = lines.map((l, i) => Math.min(l.qtyOuter * l.unitPrice, chosen.reduce((a, x) => a + x.disc[i], 0)));
-    return {
-      lineDiscounts,
-      freeLines: chosen.flatMap((x) => x.free),
-      applied: chosen.map((x) => ({ schemeId: x.s.id, code: x.s.code, benefit: x.benefit })),
-    };
+    return evaluateSchemes(schemes, lines, freeUnitPrice);
   }
+}
+
+/**
+ * Applies schemes to priced order lines.
+ * All combinable schemes apply together. A non-combinable scheme applies alone, and only when its
+ * benefit is larger than all combinable schemes together; the best one wins.
+ */
+export function evaluateSchemes(schemes: Scheme[], lines: PricedLine[], freeUnitPrice: (productId: string) => number): SchemeResult {
+  const single = (s: Scheme) => {
+    const disc = lines.map(() => 0);
+    const free: SchemeResult['freeLines'] = [];
+    let benefit = 0;
+    const qualifies = (l: PricedLine) => !s.productIds.length || s.productIds.includes(l.productId);
+    const r = s.rule as Record<string, number | string>;
+    if (s.type === 'free_goods') {
+      lines.forEach((l) => {
+        if (!qualifies(l)) return;
+        const qty = Math.floor(l.qtyOuter / (r.buyQty as number)) * (r.freeQty as number);
+        if (qty > 0) {
+          const productId = (r.freeProductId as string) || l.productId;
+          free.push({ productId, qtyOuter: qty, schemeId: s.id });
+          benefit += qty * freeUnitPrice(productId);
+        }
+      });
+    } else if (s.type === 'percent') {
+      lines.forEach((l, i) => {
+        if (qualifies(l)) disc[i] = Math.round((l.qtyOuter * l.unitPrice * (r.percent as number)) / 100);
+      });
+    } else if (s.type === 'flat_per_outer') {
+      lines.forEach((l, i) => {
+        if (qualifies(l)) disc[i] = Math.min(l.qtyOuter * l.unitPrice, l.qtyOuter * toPaisa(r.amount as number));
+      });
+    } else if (s.type === 'order_percent') {
+      const gross = lines.reduce((a, l) => a + l.qtyOuter * l.unitPrice, 0);
+      if (gross >= toPaisa(r.minOrderValue as number)) {
+        lines.forEach((l, i) => (disc[i] = Math.round((l.qtyOuter * l.unitPrice * (r.percent as number)) / 100)));
+      }
+    }
+    benefit += disc.reduce((a, b) => a + b, 0);
+    return { disc, free, benefit };
+  };
+
+  const results = schemes.map((s) => ({ s, ...single(s) })).filter((x) => x.benefit > 0);
+  const combinable = results.filter((x) => x.s.combinable);
+  const sumCombinable = combinable.reduce((a, x) => a + x.benefit, 0);
+  const bestAlone = results.filter((x) => !x.s.combinable).sort((a, b) => b.benefit - a.benefit)[0];
+  const chosen = bestAlone && bestAlone.benefit > sumCombinable ? [bestAlone] : combinable;
+
+  const lineDiscounts = lines.map((l, i) => Math.min(l.qtyOuter * l.unitPrice, chosen.reduce((a, x) => a + x.disc[i], 0)));
+  return {
+    lineDiscounts,
+    freeLines: chosen.flatMap((x) => x.free),
+    applied: chosen.map((x) => ({ schemeId: x.s.id, code: x.s.code, benefit: x.benefit })),
+  };
 }

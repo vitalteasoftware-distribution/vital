@@ -77,6 +77,18 @@ export const MESSAGES: Dict = {
   FILE_TYPE: { en: 'Only photos (JPG, PNG) or PDF up to 5 MB.', ur: 'صرف تصویر (JPG، PNG) یا PDF، زیادہ سے زیادہ 5 MB۔' },
   PROOF_REQUIRED: { en: 'Attach the slip or screenshot.', ur: 'سلپ یا اسکرین شاٹ لگائیں۔' },
   REASON_REQUIRED: { en: 'A reason is required.', ur: 'وجہ لکھنا ضروری ہے۔' },
+  // Phase 4
+  DAY_BLOCKED: {
+    en: '{days} days are not settled with the distributor. Settle them before starting a new day.',
+    ur: '{days} دن ڈسٹری بیوٹر کے ساتھ حساب نہیں ہوا۔ نیا دن شروع کرنے سے پہلے حساب کریں۔',
+  },
+  REMARKS_REQUIRED: {
+    en: 'Yesterday is not settled. Write the reason to start today.',
+    ur: 'پچھلے دن کا حساب نہیں ہوا۔ آج شروع کرنے کے لیے وجہ لکھیں۔',
+  },
+  NOT_YOUR_SHOP: { en: 'This shop belongs to another distributor.', ur: 'یہ دکان کسی اور ڈسٹری بیوٹر کی ہے۔' },
+  BAD_NUMBER: { en: 'Document number does not belong to this phone.', ur: 'دستاویز نمبر اس فون کا نہیں ہے۔' },
+  NOT_AUTHORISER: { en: 'This discount was not given in your name.', ur: 'یہ رعایت آپ کے نام پر نہیں دی گئی۔' },
 };
 
 /** Entity names used inside NOT_FOUND / ALREADY_EXISTS messages. */
@@ -99,6 +111,10 @@ export const ENTITY_NAMES: Dict = {
   claim: { en: 'Claim', ur: 'کلیم' },
   file: { en: 'File', ur: 'فائل' },
   plan: { en: 'Deposit plan', ur: 'ڈپازٹ پلان' },
+  day: { en: 'Salesman day', ur: 'سیلز مین کا دن' },
+  load: { en: 'Load sheet', ur: 'لوڈ شیٹ' },
+  bill: { en: 'Bill', ur: 'بل' },
+  discount: { en: 'Discount', ur: 'رعایت' },
   code: { en: 'code', ur: 'کوڈ' },
   username: { en: 'username', ur: 'یوزر نیم' },
 };

@@ -1,7 +1,8 @@
 import { Check, Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 import { paisaTransformer } from '../../common/money';
 
-export type LedgerAccountType = 'distributor' | 'shop';
+/** salesman: cash and stock shortages found at day closing. */
+export type LedgerAccountType = 'distributor' | 'shop' | 'salesman';
 
 /**
  * Every money movement is one row. Balance = sum(debit) - sum(credit).

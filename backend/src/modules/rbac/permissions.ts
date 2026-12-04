@@ -47,6 +47,13 @@ export const PERMISSIONS = {
   'plans.manage': 'Enter deposit plans',
   'stock.count': 'Count own distributor stock',
   'distributor.settings': 'Change own distributor settings',
+  // Phase 4
+  'field.sell': 'Salesman: van sale, booking, delivery, recovery, returns',
+  'loads.manage': 'Issue stock to salesmen (load sheets)',
+  'dayclose.manage': 'Settle salesmen at day closing',
+  'discounts.decide': 'Confirm or reject ZM/SO discounts given in my name',
+  'discounts.rules': 'Switch ZM/SO discount confirmation on or off for my zone',
+  'secondary.view': 'View shop sales (secondary sales)',
 } as const;
 
 export type Permission = keyof typeof PERMISSIONS;
@@ -65,7 +72,7 @@ export interface RoleDef {
 
 const VIEW_ALL: Permission[] = [
   'users.view', 'org.view', 'shops.view', 'products.view', 'ledger.view', 'settings.view',
-  'stock.view', 'orders.view', 'payments.view', 'claims.view', 'reports.view', 'plans.view',
+  'stock.view', 'orders.view', 'payments.view', 'claims.view', 'reports.view', 'plans.view', 'secondary.view',
 ];
 
 /** System roles from SRS section 3. */
@@ -81,7 +88,7 @@ export const SYSTEM_ROLES: RoleDef[] = [
     permissions: [
       'org.view', 'shops.view', 'products.view', 'ledger.view', 'ledger.opening', 'settings.view',
       'stock.view', 'orders.view', 'orders.create', 'orders.approve', 'payments.view', 'payments.create', 'payments.verify',
-      'claims.view', 'claims.approve', 'reports.view', 'plans.view',
+      'claims.view', 'claims.approve', 'reports.view', 'plans.view', 'secondary.view',
     ],
   },
   {
@@ -97,13 +104,17 @@ export const SYSTEM_ROLES: RoleDef[] = [
   },
   {
     code: 'zm', nameEn: 'Zonal Manager', nameUr: 'زونل مینیجر', scope: 'zone', bindDevice: true,
-    permissions: ['users.view', 'org.view', 'shops.view', 'products.view', 'ledger.view', 'stock.view', 'orders.view', 'payments.view', 'claims.view', 'reports.view', 'plans.view'],
+    permissions: [
+      'users.view', 'org.view', 'shops.view', 'products.view', 'ledger.view', 'stock.view', 'orders.view', 'payments.view', 'claims.view',
+      'reports.view', 'plans.view', 'secondary.view', 'discounts.decide', 'discounts.rules',
+    ],
   },
   {
     code: 'so', nameEn: 'Sales Officer', nameUr: 'سیلز آفیسر', scope: 'so', bindDevice: true,
     permissions: [
       'users.view', 'org.view', 'shops.view', 'products.view', 'ledger.view', 'stock.view', 'orders.view', 'orders.create',
       'payments.view', 'payments.create', 'claims.view', 'claims.create', 'claims.verify', 'reports.view', 'plans.view', 'plans.manage',
+      'secondary.view', 'discounts.decide',
     ],
   },
   {
@@ -111,8 +122,8 @@ export const SYSTEM_ROLES: RoleDef[] = [
     permissions: [
       'users.view', 'salesmen.manage', 'org.view', 'routes.manage', 'shops.view', 'shops.manage', 'products.view', 'ledger.view',
       'stock.view', 'orders.view', 'orders.create', 'dispatch.receive', 'payments.view', 'payments.create', 'claims.view', 'claims.create',
-      'plans.view', 'plans.manage', 'stock.count', 'distributor.settings',
+      'plans.view', 'plans.manage', 'stock.count', 'distributor.settings', 'loads.manage', 'dayclose.manage', 'secondary.view',
     ],
   },
-  { code: 'salesman', nameEn: 'Salesman', nameUr: 'سیلز مین', scope: 'salesman', bindDevice: true, permissions: ['shops.view', 'products.view'] },
+  { code: 'salesman', nameEn: 'Salesman', nameUr: 'سیلز مین', scope: 'salesman', bindDevice: true, permissions: ['shops.view', 'products.view', 'field.sell'] },
 ];

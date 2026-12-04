@@ -1,0 +1,120 @@
+import { MigrationInterface, QueryRunner } from "typeorm";
+
+export class Phase41796385397304 implements MigrationInterface {
+    name = 'Phase41796385397304'
+
+    public async up(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`CREATE TABLE "salesman_days" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "salesman_user_id" uuid NOT NULL, "distributor_id" uuid NOT NULL, "day_date" date NOT NULL, "status" character varying(12) NOT NULL, "opening_remarks" character varying, "expected_cash" bigint, "received_cash" bigint, "cash_diff" bigint, "stock_diff" jsonb, "settle_remarks" character varying, "settled_in_day_id" uuid, "settled_by" uuid, "settled_at" TIMESTAMP WITH TIME ZONE, "opened_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), CONSTRAINT "PK_6229b7ddc327586263386ad99b2" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE INDEX "IDX_be01fecfb6928f7ac816f59224" ON "salesman_days" ("distributor_id") `);
+        await queryRunner.query(`CREATE UNIQUE INDEX "IDX_fa92f0c3942cdca941204ebbd9" ON "salesman_days" ("salesman_user_id", "day_date") `);
+        await queryRunner.query(`CREATE TABLE "load_sheets" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "load_no" character varying NOT NULL, "salesman_user_id" uuid NOT NULL, "distributor_id" uuid NOT NULL, "load_date" date NOT NULL, "status" character varying(12) NOT NULL, "note" character varying, "created_by" uuid NOT NULL, "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "confirmed_at" TIMESTAMP WITH TIME ZONE, CONSTRAINT "PK_8cca8bc9489916ddda88a060068" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE UNIQUE INDEX "IDX_56bcc096639252887e2e28f737" ON "load_sheets" ("load_no") `);
+        await queryRunner.query(`CREATE INDEX "IDX_d203836f623e319db11c5eb7c9" ON "load_sheets" ("salesman_user_id") `);
+        await queryRunner.query(`CREATE TABLE "load_lines" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "load_id" uuid NOT NULL, "product_id" uuid NOT NULL, "batch_id" uuid NOT NULL, "qty_inner" integer NOT NULL, CONSTRAINT "PK_d2aa4baa43f6660ee3225d4ab4e" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE INDEX "IDX_02d433d1592c3ddba28f87e7f4" ON "load_lines" ("load_id") `);
+        await queryRunner.query(`CREATE TABLE "shop_bills" ("id" uuid NOT NULL, "bill_no" character varying NOT NULL, "kind" character varying(10) NOT NULL, "status" character varying(16) NOT NULL, "shop_id" uuid NOT NULL, "distributor_id" uuid NOT NULL, "salesman_user_id" uuid NOT NULL, "day_id" uuid, "route_id" uuid, "off_route" boolean NOT NULL DEFAULT false, "bill_at" TIMESTAMP WITH TIME ZONE NOT NULL, "invoice_timing" character varying(10) NOT NULL, "gross" bigint NOT NULL, "scheme_discount" bigint NOT NULL DEFAULT '0', "zm_so_discount" bigint NOT NULL DEFAULT '0', "dist_discount" bigint NOT NULL DEFAULT '0', "net" bigint NOT NULL, "delivered_net" bigint, "lat" numeric(9,6), "lng" numeric(9,6), "flags" text array NOT NULL DEFAULT '{}', "note" character varying, "synced_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), CONSTRAINT "PK_a14178ce4afbac13fc1bc6b1cab" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE UNIQUE INDEX "IDX_e38c551f804bfa0cedc9f4cf49" ON "shop_bills" ("bill_no") `);
+        await queryRunner.query(`CREATE INDEX "IDX_5c6a4cc16f80688724050aecbe" ON "shop_bills" ("distributor_id") `);
+        await queryRunner.query(`CREATE INDEX "IDX_c2e421b6d8891142e7af6b0a68" ON "shop_bills" ("salesman_user_id", "bill_at") `);
+        await queryRunner.query(`CREATE INDEX "IDX_226441c90836e0bdf8004ea86d" ON "shop_bills" ("shop_id", "bill_at") `);
+        await queryRunner.query(`CREATE TABLE "shop_bill_lines" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "bill_id" uuid NOT NULL, "product_id" uuid NOT NULL, "qty_outer" integer NOT NULL DEFAULT '0', "qty_inner" integer NOT NULL DEFAULT '0', "qty_total" integer NOT NULL, "qty_delivered" integer, "price_outer" bigint NOT NULL, "price_inner" bigint NOT NULL, "gross" bigint NOT NULL, "is_free" boolean NOT NULL DEFAULT false, "scheme_id" uuid, CONSTRAINT "PK_b315c4c8f0ed8a573fd2a8eb348" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE INDEX "IDX_3ddd00ec71402700d1e0bbe9a8" ON "shop_bill_lines" ("bill_id") `);
+        await queryRunner.query(`CREATE TABLE "bill_discounts" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "bill_id" uuid NOT NULL, "type" character varying(12) NOT NULL, "scheme_id" uuid, "authorised_by" uuid, "percent" numeric(6,2), "amount" bigint NOT NULL, "status" character varying(10) NOT NULL, "note" character varying, "decided_by" uuid, "decided_at" TIMESTAMP WITH TIME ZONE, "reason" character varying, CONSTRAINT "PK_9cea3f7085c3a2b33fb21d793a7" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE INDEX "IDX_2d65d2016995d396b0f72a27d0" ON "bill_discounts" ("bill_id") `);
+        await queryRunner.query(`CREATE INDEX "IDX_389f99807e005e74e40daf1817" ON "bill_discounts" ("authorised_by") `);
+        await queryRunner.query(`CREATE INDEX "IDX_9a8ca508ee70c8bc59957f25bd" ON "bill_discounts" ("type", "status") `);
+        await queryRunner.query(`CREATE TABLE "shop_deliveries" ("id" uuid NOT NULL, "bill_id" uuid NOT NULL, "salesman_user_id" uuid NOT NULL, "day_id" uuid, "delivered_at" TIMESTAMP WITH TIME ZONE NOT NULL, "outcome" character varying(8) NOT NULL, "reason" character varying, "delivered_net" bigint NOT NULL, "credit_note" bigint NOT NULL DEFAULT '0', CONSTRAINT "PK_614812d1e87be1d62b192a6a5a2" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE UNIQUE INDEX "IDX_b226b54508e7f31153e38738c8" ON "shop_deliveries" ("bill_id") `);
+        await queryRunner.query(`CREATE TABLE "shop_receipts" ("id" uuid NOT NULL, "receipt_no" character varying NOT NULL, "shop_id" uuid NOT NULL, "distributor_id" uuid NOT NULL, "salesman_user_id" uuid NOT NULL, "day_id" uuid, "bill_id" uuid, "amount" bigint NOT NULL, "method" character varying(12) NOT NULL DEFAULT 'cash', "reference" character varying, "received_at" TIMESTAMP WITH TIME ZONE NOT NULL, CONSTRAINT "PK_9209552982a18b7c589acded33d" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE UNIQUE INDEX "IDX_2085c7f16ab9cc6794f0d868a7" ON "shop_receipts" ("receipt_no") `);
+        await queryRunner.query(`CREATE INDEX "IDX_7f02d7a5f298ccc7838235b269" ON "shop_receipts" ("shop_id") `);
+        await queryRunner.query(`CREATE INDEX "IDX_f76ea0c1734e16bd41232ca7a9" ON "shop_receipts" ("salesman_user_id", "received_at") `);
+        await queryRunner.query(`CREATE TABLE "shop_returns" ("id" uuid NOT NULL, "return_no" character varying NOT NULL, "shop_id" uuid NOT NULL, "distributor_id" uuid NOT NULL, "salesman_user_id" uuid NOT NULL, "day_id" uuid, "settlement" character varying(8) NOT NULL, "amount" bigint NOT NULL, "lines" jsonb NOT NULL, "returned_at" TIMESTAMP WITH TIME ZONE NOT NULL, CONSTRAINT "PK_6765ecb42861f6e9c4d11a881df" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE UNIQUE INDEX "IDX_563674d53e90c23e142dd1879a" ON "shop_returns" ("return_no") `);
+        await queryRunner.query(`CREATE INDEX "IDX_432045bd885c5a84e9fab34eba" ON "shop_returns" ("shop_id") `);
+        await queryRunner.query(`CREATE TABLE "visits" ("id" uuid NOT NULL, "day_id" uuid, "shop_id" uuid NOT NULL, "salesman_user_id" uuid NOT NULL, "visited_at" TIMESTAMP WITH TIME ZONE NOT NULL, "lat" numeric(9,6), "lng" numeric(9,6), "outcome" character varying(12) NOT NULL, "reason" character varying, "off_route" boolean NOT NULL DEFAULT false, CONSTRAINT "PK_0b0b322289a41015c6ea4e8bf30" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE INDEX "IDX_9ab8acdad9b539236a48c44ca6" ON "visits" ("shop_id") `);
+        await queryRunner.query(`CREATE INDEX "IDX_cd560a4d191e3b9c8b860d57c9" ON "visits" ("salesman_user_id", "visited_at") `);
+        await queryRunner.query(`CREATE TABLE "sync_events" ("id" uuid NOT NULL, "user_id" uuid NOT NULL, "device_id" character varying, "type" character varying(16) NOT NULL, "status" character varying(8) NOT NULL, "error" character varying, "payload" jsonb NOT NULL, "received_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), CONSTRAINT "PK_f5605e074163593572c4ffbdfa1" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE INDEX "IDX_b02406736349af95eb2e5f3f16" ON "sync_events" ("user_id") `);
+        await queryRunner.query(`CREATE TABLE "discount_rules" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "zone_id" uuid NOT NULL, "so_user_id" uuid, "confirmation_required" boolean NOT NULL, "updated_by" uuid NOT NULL, "updated_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), CONSTRAINT "PK_8f540f64aa8a5ab9d3996f01225" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE UNIQUE INDEX "IDX_ef39f32416d642196054ec15fe" ON "discount_rules" ("zone_id", "so_user_id") `);
+        await queryRunner.query(`ALTER TABLE "salesman_days" ADD CONSTRAINT "fk_salesman_days_salesman" FOREIGN KEY ("salesman_user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "salesman_days" ADD CONSTRAINT "fk_salesman_days_distributor" FOREIGN KEY ("distributor_id") REFERENCES "distributors"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "load_sheets" ADD CONSTRAINT "fk_load_sheets_salesman" FOREIGN KEY ("salesman_user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "load_sheets" ADD CONSTRAINT "fk_load_sheets_distributor" FOREIGN KEY ("distributor_id") REFERENCES "distributors"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "load_lines" ADD CONSTRAINT "fk_load_lines_load" FOREIGN KEY ("load_id") REFERENCES "load_sheets"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "load_lines" ADD CONSTRAINT "fk_load_lines_product" FOREIGN KEY ("product_id") REFERENCES "products"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "load_lines" ADD CONSTRAINT "fk_load_lines_batch" FOREIGN KEY ("batch_id") REFERENCES "batches"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "shop_bills" ADD CONSTRAINT "fk_shop_bills_shop" FOREIGN KEY ("shop_id") REFERENCES "shops"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "shop_bills" ADD CONSTRAINT "fk_shop_bills_salesman" FOREIGN KEY ("salesman_user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "shop_bills" ADD CONSTRAINT "fk_shop_bills_route" FOREIGN KEY ("route_id") REFERENCES "routes"("id") ON DELETE SET NULL ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "shop_bill_lines" ADD CONSTRAINT "fk_shop_bill_lines_bill" FOREIGN KEY ("bill_id") REFERENCES "shop_bills"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "shop_bill_lines" ADD CONSTRAINT "fk_shop_bill_lines_product" FOREIGN KEY ("product_id") REFERENCES "products"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "shop_bill_lines" ADD CONSTRAINT "fk_shop_bill_lines_scheme" FOREIGN KEY ("scheme_id") REFERENCES "schemes"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "bill_discounts" ADD CONSTRAINT "fk_bill_discounts_bill" FOREIGN KEY ("bill_id") REFERENCES "shop_bills"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "bill_discounts" ADD CONSTRAINT "fk_bill_discounts_authoriser" FOREIGN KEY ("authorised_by") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "shop_deliveries" ADD CONSTRAINT "fk_shop_deliveries_bill" FOREIGN KEY ("bill_id") REFERENCES "shop_bills"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "shop_receipts" ADD CONSTRAINT "fk_shop_receipts_shop" FOREIGN KEY ("shop_id") REFERENCES "shops"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "shop_returns" ADD CONSTRAINT "fk_shop_returns_shop" FOREIGN KEY ("shop_id") REFERENCES "shops"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "visits" ADD CONSTRAINT "fk_visits_shop" FOREIGN KEY ("shop_id") REFERENCES "shops"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+    }
+
+    public async down(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`ALTER TABLE "visits" DROP CONSTRAINT "fk_visits_shop"`);
+        await queryRunner.query(`ALTER TABLE "shop_returns" DROP CONSTRAINT "fk_shop_returns_shop"`);
+        await queryRunner.query(`ALTER TABLE "shop_receipts" DROP CONSTRAINT "fk_shop_receipts_shop"`);
+        await queryRunner.query(`ALTER TABLE "shop_deliveries" DROP CONSTRAINT "fk_shop_deliveries_bill"`);
+        await queryRunner.query(`ALTER TABLE "bill_discounts" DROP CONSTRAINT "fk_bill_discounts_authoriser"`);
+        await queryRunner.query(`ALTER TABLE "bill_discounts" DROP CONSTRAINT "fk_bill_discounts_bill"`);
+        await queryRunner.query(`ALTER TABLE "shop_bill_lines" DROP CONSTRAINT "fk_shop_bill_lines_scheme"`);
+        await queryRunner.query(`ALTER TABLE "shop_bill_lines" DROP CONSTRAINT "fk_shop_bill_lines_product"`);
+        await queryRunner.query(`ALTER TABLE "shop_bill_lines" DROP CONSTRAINT "fk_shop_bill_lines_bill"`);
+        await queryRunner.query(`ALTER TABLE "shop_bills" DROP CONSTRAINT "fk_shop_bills_route"`);
+        await queryRunner.query(`ALTER TABLE "shop_bills" DROP CONSTRAINT "fk_shop_bills_salesman"`);
+        await queryRunner.query(`ALTER TABLE "shop_bills" DROP CONSTRAINT "fk_shop_bills_shop"`);
+        await queryRunner.query(`ALTER TABLE "load_lines" DROP CONSTRAINT "fk_load_lines_batch"`);
+        await queryRunner.query(`ALTER TABLE "load_lines" DROP CONSTRAINT "fk_load_lines_product"`);
+        await queryRunner.query(`ALTER TABLE "load_lines" DROP CONSTRAINT "fk_load_lines_load"`);
+        await queryRunner.query(`ALTER TABLE "load_sheets" DROP CONSTRAINT "fk_load_sheets_distributor"`);
+        await queryRunner.query(`ALTER TABLE "load_sheets" DROP CONSTRAINT "fk_load_sheets_salesman"`);
+        await queryRunner.query(`ALTER TABLE "salesman_days" DROP CONSTRAINT "fk_salesman_days_distributor"`);
+        await queryRunner.query(`ALTER TABLE "salesman_days" DROP CONSTRAINT "fk_salesman_days_salesman"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_ef39f32416d642196054ec15fe"`);
+        await queryRunner.query(`DROP TABLE "discount_rules"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_b02406736349af95eb2e5f3f16"`);
+        await queryRunner.query(`DROP TABLE "sync_events"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_cd560a4d191e3b9c8b860d57c9"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_9ab8acdad9b539236a48c44ca6"`);
+        await queryRunner.query(`DROP TABLE "visits"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_432045bd885c5a84e9fab34eba"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_563674d53e90c23e142dd1879a"`);
+        await queryRunner.query(`DROP TABLE "shop_returns"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_f76ea0c1734e16bd41232ca7a9"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_7f02d7a5f298ccc7838235b269"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_2085c7f16ab9cc6794f0d868a7"`);
+        await queryRunner.query(`DROP TABLE "shop_receipts"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_b226b54508e7f31153e38738c8"`);
+        await queryRunner.query(`DROP TABLE "shop_deliveries"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_9a8ca508ee70c8bc59957f25bd"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_389f99807e005e74e40daf1817"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_2d65d2016995d396b0f72a27d0"`);
+        await queryRunner.query(`DROP TABLE "bill_discounts"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_3ddd00ec71402700d1e0bbe9a8"`);
+        await queryRunner.query(`DROP TABLE "shop_bill_lines"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_226441c90836e0bdf8004ea86d"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_c2e421b6d8891142e7af6b0a68"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_5c6a4cc16f80688724050aecbe"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_e38c551f804bfa0cedc9f4cf49"`);
+        await queryRunner.query(`DROP TABLE "shop_bills"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_02d433d1592c3ddba28f87e7f4"`);
+        await queryRunner.query(`DROP TABLE "load_lines"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_d203836f623e319db11c5eb7c9"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_56bcc096639252887e2e28f737"`);
+        await queryRunner.query(`DROP TABLE "load_sheets"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_fa92f0c3942cdca941204ebbd9"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_be01fecfb6928f7ac816f59224"`);
+        await queryRunner.query(`DROP TABLE "salesman_days"`);
+    }
+
+}

@@ -14,9 +14,13 @@ import { ScopeService } from '../org/scope.service';
 
 /** Owner id used for the single, company-wide locations (transit, loss, production). */
 export const GLOBAL_OWNER = '00000000-0000-0000-0000-000000000000';
-const SINGLETON: LocationKind[] = ['transit', 'loss', 'production'];
-/** Locations where stock may go below zero (outside sources, and distributor stock until counted in Phase 3). */
-const MAY_GO_NEGATIVE: LocationKind[] = ['production', 'loss', 'distributor', 'distributor_returns'];
+const SINGLETON: LocationKind[] = ['transit', 'loss', 'production', 'market'];
+/**
+ * Locations where stock may go below zero: outside sources (production, loss, market = the shops),
+ * distributor stock until counted, and vehicles, because sales recorded offline must never be lost
+ * on sync; the evening day closing finds any difference.
+ */
+const MAY_GO_NEGATIVE: LocationKind[] = ['production', 'loss', 'market', 'distributor', 'distributor_returns', 'vehicle', 'vehicle_returns'];
 
 export interface MoveInput {
   from: string; // location id
@@ -175,7 +179,7 @@ export class StockService {
     });
   }
 
-  private async findOrCreateBatch(m: EntityManager, p: Product, batchNo: string, expiryDate: string, mfgDate?: string) {
+  async findOrCreateBatch(m: EntityManager, p: Product, batchNo: string, expiryDate: string, mfgDate?: string) {
     const repo = m.getRepository(Batch);
     const existing = await repo.findOne({ where: { productId: p.id, batchNo } });
     if (existing) {

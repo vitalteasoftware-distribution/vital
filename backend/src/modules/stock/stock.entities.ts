@@ -6,7 +6,7 @@ import { Product } from '../products/product.entities';
  * (damaged/expired stock is never mixed with saleable stock). 'transit' holds stock on the road;
  * 'loss' receives shortages that were written off.
  */
-export type LocationKind = 'depot' | 'depot_returns' | 'distributor' | 'distributor_returns' | 'vehicle' | 'vehicle_returns' | 'transit' | 'loss' | 'production';
+export type LocationKind = 'depot' | 'depot_returns' | 'distributor' | 'distributor_returns' | 'vehicle' | 'vehicle_returns' | 'transit' | 'loss' | 'production' | 'market';
 
 @Entity('stock_locations')
 @Index('uq_stock_location', ['kind', 'ownerId'], { unique: true })
