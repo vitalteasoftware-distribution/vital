@@ -225,11 +225,15 @@ export class OrgService {
     qb.addSelect(
       `(SELECT COALESCE(SUM(e.debit - e.credit),0) FROM ledger_entries e WHERE e.account_type='shop' AND e.account_id = s.id)`,
       'balance',
-    );
+    ).addSelect(`(SELECT r.code FROM routes r WHERE r.id = s.route_id)`, 'route_code');
     const total = await qb.getCount();
     const { entities, raw } = await qb.skip((q.page - 1) * q.pageSize).take(q.pageSize).getRawAndEntities();
-    const balances = new Map(raw.map((r: any) => [r.s_id, Number(r.balance)]));
-    return pageOf(entities.map((s) => ({ ...withRupees(s), balance: toRupees(balances.get(s.id) ?? 0) })), total, q);
+    const extra = new Map(raw.map((r: any) => [r.s_id, { balance: Number(r.balance), routeCode: r.route_code as string | null }]));
+    return pageOf(
+      entities.map((s) => ({ ...withRupees(s), balance: toRupees(extra.get(s.id)?.balance ?? 0), routeCode: extra.get(s.id)?.routeCode ?? null })),
+      total,
+      q,
+    );
   }
 
   async getShop(id: string, user: AuthUser) {

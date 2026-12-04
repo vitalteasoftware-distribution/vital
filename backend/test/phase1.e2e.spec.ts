@@ -310,6 +310,7 @@ describe('Phase 1 API', () => {
       expect(shops.body.items[0].balance).toBe(5000);
       expect(shops.body.items[0].whatsapp).toBe('03001234567');
       expect(shops.body.items[0].visitOrder).toBe(3); // after the 2 shops already on route A
+      expect(shops.body.items[0].routeCode).toBe('A');
       const hotel = await a.get('/shops?q=SHX-1');
       expect(hotel.body.items[0].balance).toBe(-200);
     });

@@ -1,0 +1,3 @@
+/// Build-time configuration. Override with --dart-define=API_URL=https://...
+const String kDefaultApiUrl = String.fromEnvironment('API_URL', defaultValue: '');
+const String kAppVersion = '1.0.0';

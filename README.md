@@ -1,0 +1,51 @@
+# Vital Tea Distribution Management System (VDMS)
+
+Tracks stock, sales, payments and reports from the company through depots, ~500 distributors and 2,000+ salesmen to shopkeepers. English and Urdu throughout.
+
+The full requirements are in the approved SRS (Claude Docs: "Vital Tea Distribution Management System — SRS").
+
+## What is in this repository
+
+| Folder | What it is |
+| --- | --- |
+| `backend/` | API server: Node.js 22, NestJS, PostgreSQL 16 |
+| `apps/office/` | Office desktop app for Windows (Flutter) |
+| `packages/core/` | Shared Flutter code: API client, login session, English/Urdu text. The Android app (Phase 3) will reuse it |
+| `scripts/backup.sh` | Nightly database backup with 30-day retention |
+| `docs/` | Deployment guide for IT, and the Phase 1 setup guide |
+
+## Status
+
+| Phase | Scope | Status |
+| --- | --- | --- |
+| 1. Foundation | Login and roles, phone binding, English/Urdu, zones, depots, distributors, routes, shops, products, dated prices, opening balances, settings, audit log, Excel import, office desktop app | **Done** |
+| 2. Company operations | Stock, transfers, orders, dispatch, payments and cheques, ledgers, returns | Next |
+| 3. SO and distributor app | Deposit plan, distributor orders and payments (Android) | |
+| 4. Salesman app | Van sale, booking, delivery, offline sync, printing, day closing | |
+| 5. Reports and control | Daily reports, targets, claims, help desk, dashboards | |
+
+## Run it on a developer machine
+
+```bash
+# 1. Database
+createuser -P vital            # password: vital
+createdb -O vital vital_dev
+createdb -O vital vital_test
+
+# 2. API
+cd backend
+cp .env.example .env           # adjust if needed
+npm install
+npm run build
+npm run seed                   # creates tables, roles and the first admin (see .env)
+npm start                      # http://localhost:3000/api/v1/health
+npm test                       # end-to-end tests (uses vital_test)
+
+# 3. Office app (needs Flutter 3.50+)
+cd ../apps/office
+flutter run -d windows --dart-define=API_URL=http://localhost:3000
+```
+
+## Windows installer
+
+Every push to `main` runs CI (`.github/workflows/ci.yml`). The **windows-app** job builds the desktop app; download it from the run's *Artifacts* section. Set the repository variable `API_URL` (Settings → Secrets and variables → Actions → Variables) to the live server address so the app opens with it pre-filled.
