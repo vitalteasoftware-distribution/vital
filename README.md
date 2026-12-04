@@ -10,6 +10,7 @@ The full requirements are in the approved SRS (Claude Docs: "Vital Tea Distribut
 | --- | --- |
 | `backend/` | API server: Node.js 22, NestJS, PostgreSQL 16 |
 | `apps/office/` | Office desktop app for Windows (Flutter) |
+| `apps/field/` | Android app for Sales Officers, Zonal Managers and distributors (Flutter) |
 | `packages/core/` | Shared Flutter code: API client, login session, English/Urdu text. The Android app (Phase 3) will reuse it |
 | `scripts/backup.sh` | Nightly database backup with 30-day retention |
 | `docs/` | Deployment guide for IT, Phase 1 setup guide, Phase 2 daily-work guide |
@@ -20,8 +21,8 @@ The full requirements are in the approved SRS (Claude Docs: "Vital Tea Distribut
 | --- | --- | --- |
 | 1. Foundation | Login and roles, phone binding, English/Urdu, zones, depots, distributors, routes, shops, products, dated prices, opening balances, settings, audit log, Excel import, office desktop app | **Done** |
 | 2. Company operations | Stock with batches and expiry, transfers, schemes, orders with credit check, dispatch with invoice/gate pass/loading list, receipt and shortage claims, payments and cheques, return claims, reports with Excel export | **Done** |
-| 3. SO and distributor app | Deposit plan, distributor orders and payments (Android) | Next |
-| 4. Salesman app | Van sale, booking, delivery, offline sync, printing, day closing | |
+| 3. SO and distributor app | Morning deposit plan, Android app for SO/ZM/distributor (orders, payments with slip photo, ledger, receive stock, returns, stock count, salesmen, routes, shops), office plan view and planned-vs-actual report | **Done** (Android build pending SDK licence) |
+| 4. Salesman app | Van sale, booking, delivery, offline sync, printing, day closing | Next |
 | 5. Reports and control | Daily reports, targets, claims, help desk, dashboards | |
 
 ## Run it on a developer machine

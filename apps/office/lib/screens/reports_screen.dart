@@ -7,8 +7,10 @@ import 'package:vital_core/vital_core.dart';
 import '../widgets/common.dart';
 import '../widgets/form_dialog.dart';
 
-const _reports = ['primary-sales', 'receivables', 'collections', 'in-transit'];
-const _ranged = {'primary-sales', 'collections'};
+const _reports = ['primary-sales', 'receivables', 'collections', 'deposit-plan', 'in-transit'];
+const _ranged = {'primary-sales', 'collections', 'deposit-plan'};
+/// Reports served outside /reports.
+String _path(String r) => r == 'deposit-plan' ? '/deposit-plans/report' : '/reports/$r';
 const _groups = ['distributor', 'product', 'zone', 'so', 'depot', 'day', 'month'];
 
 class ReportsScreen extends StatefulWidget {
@@ -29,7 +31,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   Future<void> _run() async {
     setState(() => _busy = true);
-    final r = await context.guard(() => context.api.get('/reports/$_report', _query));
+    final r = await context.guard(() => context.api.get(_path(_report), _query));
     if (mounted) {
       setState(() {
         _busy = false;
@@ -40,7 +42,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   Future<void> _excel() async {
     final lang = context.session.language;
-    final bytes = await context.guard(() => context.api.getBytes(Uri(path: '/reports/$_report', queryParameters: {..._query.map((k, v) => MapEntry(k, '$v')), 'format': 'xlsx', 'lang': lang}).toString()));
+    final bytes = await context.guard(() => context.api.getBytes(Uri(path: _path(_report), queryParameters: {..._query.map((k, v) => MapEntry(k, '$v')), 'format': 'xlsx', 'lang': lang}).toString()));
     if (bytes == null || !mounted || kIsWeb) return;
     final name = 'vital-tea-$_report.xlsx';
     final loc = await getSaveLocation(suggestedName: name, acceptedTypeGroups: const [XTypeGroup(label: 'Excel', extensions: ['xlsx'])]);

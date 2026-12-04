@@ -1,0 +1,31 @@
+name: vital_field
+description: Vital Tea Android app for Sales Officers, Zonal Managers and distributors.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  vital_core:
+    path: ../../packages/core
+  material_ui: ^1.12.0
+  cupertino_ui: ^1.1.7
+  provider: ^6.1.0
+  image_picker: ^1.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: NotoNastaliqUrdu
+      fonts:
+        - asset: assets/fonts/NotoNastaliqUrdu.ttf

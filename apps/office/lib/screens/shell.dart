@@ -22,6 +22,7 @@ import 'transfers_screen.dart';
 import 'payments_screen.dart';
 import 'claims_screen.dart';
 import 'reports_screen.dart';
+import 'plans_screen.dart';
 
 class _Section {
   const _Section(this.key, this.icon, this.permission, this.builder, {this.group});
@@ -34,6 +35,7 @@ class _Section {
 
 final _sections = <_Section>[
   _Section('nav.home', Icons.dashboard_outlined, null, () => const HomeScreen()),
+  _Section('plan.title', Icons.today_outlined, 'plans.view', () => const PlansScreen(), group: 'group.sales'),
   _Section('nav.orders', Icons.receipt_long_outlined, 'orders.view', () => const OrdersScreen(), group: 'group.sales'),
   _Section('nav.dispatches', Icons.local_shipping_outlined, 'orders.view', () => const DispatchesScreen(), group: 'group.sales'),
   _Section('nav.schemes', Icons.local_offer_outlined, 'products.view', () => const SchemesScreen(), group: 'group.sales'),

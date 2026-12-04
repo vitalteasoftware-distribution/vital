@@ -11,7 +11,7 @@ class S {
   bool get isUrdu => lang == 'ur';
 
   String t(String key, [Map<String, Object?> params = const {}]) {
-    final entry = _strings[key] ?? _phase2[key];
+    final entry = _strings[key] ?? _phase2[key] ?? _phase3[key];
     var text = entry == null ? key : (isUrdu ? entry.$2 : entry.$1);
     params.forEach((k, v) => text = text.replaceAll('{$k}', '${v ?? ''}'));
     return text;
@@ -510,6 +510,7 @@ class S {
     'report.receivables': ('Distributor balances and credit', 'ڈسٹری بیوٹر بیلنس اور کریڈٹ'),
     'report.collections': ('Collections', 'وصولیاں'),
     'report.in-transit': ('Stock in transit', 'راستے میں اسٹاک'),
+    'report.deposit-plan': ('Deposit plan vs actual', 'ڈپازٹ پلان بمقابلہ اصل'),
     'report.groupBy': ('Group by', 'گروپ'),
     'group.day': ('Day', 'دن'),
     'group.month': ('Month', 'مہینہ'),
@@ -520,5 +521,76 @@ class S {
     'group.depot': ('Depot', 'ڈپو'),
     'report.run': ('Show', 'دکھائیں'),
     'report.saved': ('Excel file saved', 'ایکسل فائل محفوظ ہو گئی'),
+  };
+
+  static const Map<String, (String, String)> _phase3 = {
+    'field.title': ('Vital Tea', 'وائٹل ٹی'),
+    'field.officeRole': ('This app is for Sales Officers, Zonal Managers and distributors. Office staff use the desktop app.',
+        'یہ ایپ سیلز آفیسر، زونل مینیجر اور ڈسٹری بیوٹر کے لیے ہے۔ آفس اسٹاف ڈیسک ٹاپ ایپ استعمال کریں۔'),
+    'field.salesmanRole': ('The salesman app comes in Phase 4.', 'سیلز مین ایپ فیز 4 میں آئے گی۔'),
+    'tab.plan': ('Plan', 'پلان'),
+    'tab.home': ('Home', 'ہوم'),
+    'tab.orders': ('Orders', 'آرڈرز'),
+    'tab.payments': ('Payments', 'ادائیگیاں'),
+    'tab.more': ('More', 'مزید'),
+
+    // Plan
+    'plan.title': ("Today's Plan", 'آج کا پلان'),
+    'plan.date': ('Plan date', 'پلان کی تاریخ'),
+    'plan.today': ('Today', 'آج'),
+    'plan.tomorrow': ('Tomorrow', 'کل'),
+    'plan.planned': ('Planned deposit', 'متوقع ڈپازٹ'),
+    'plan.deposited': ('Deposited', 'جمع کرایا'),
+    'plan.verified': ('Verified', 'تصدیق شدہ'),
+    'plan.demand': ('Order demand', 'آرڈر کی طلب'),
+    'plan.edit': ('Deposit plan', 'ڈپازٹ پلان'),
+    'plan.makeOrder': ('Create order from demand', 'طلب سے آرڈر بنائیں'),
+    'plan.missedReason': ('Reason for no deposit', 'ڈپازٹ نہ ہونے کی وجہ'),
+    'plan.totals': ('{planned} of {total} distributors planned', '{total} میں سے {planned} ڈسٹری بیوٹرز کا پلان'),
+    'plan.status.not_planned': ('Not planned', 'پلان نہیں'),
+    'plan.status.planned': ('Planned', 'پلان شدہ'),
+    'plan.status.deposited': ('Deposited', 'جمع کرایا'),
+    'plan.status.verified': ('Verified', 'تصدیق شدہ'),
+    'plan.status.short': ('Short', 'کم'),
+    'plan.status.missed': ('Missed', 'نہیں ہوا'),
+    'plan.order': ('Order {no}', 'آرڈر {no}'),
+
+    // Distributor home
+    'dhome.balance': ('Your balance with the company', 'کمپنی کے ساتھ آپ کا بیلنس'),
+    'dhome.advance': ('Advance with company', 'کمپنی کے پاس ایڈوانس'),
+    'dhome.owes': ('Payable to company', 'کمپنی کو واجب الادا'),
+    'dhome.limit': ('Credit limit', 'کریڈٹ لمٹ'),
+    'dhome.toReceive': ('Stock on the way to you', 'آپ کی طرف آنے والا اسٹاک'),
+    'dhome.pendingPayments': ('Payments being checked', 'زیرِ تصدیق ادائیگیاں'),
+    'dhome.openOrders': ('Orders in progress', 'زیرِ عمل آرڈرز'),
+
+    // More menu
+    'more.ledger': ('Ledger statement', 'لیجر اسٹیٹمنٹ'),
+    'more.distributors': ('My distributors', 'میرے ڈسٹری بیوٹرز'),
+    'more.receive': ('Receive stock', 'اسٹاک وصول کریں'),
+    'more.returns': ('Returns and claims', 'واپسی اور کلیمز'),
+    'more.stock': ('My stock', 'میرا اسٹاک'),
+    'more.team': ('Salesmen', 'سیلز مین'),
+    'more.routes': ('Routes and shops', 'روٹس اور دکانیں'),
+    'more.settings': ('Settings', 'سیٹنگز'),
+    'more.language': ('Language', 'زبان'),
+    'more.account': ('My account', 'میرا اکاؤنٹ'),
+
+    // Stock count
+    'count.title': ('Count my stock', 'اسٹاک گنتی'),
+    'count.hint': ('Count what is in your warehouse now. The system is corrected to your count. Products you leave empty are not changed.',
+        'گودام میں اس وقت موجود اسٹاک گنیں۔ سسٹم آپ کی گنتی کے مطابق درست ہو جائے گا۔ خالی چھوڑی گئی پروڈکٹس تبدیل نہیں ہوں گی۔'),
+    'count.system': ('System', 'سسٹم'),
+    'count.done': ('Stock corrected', 'اسٹاک درست ہو گیا'),
+
+    // Photos
+    'photo.camera': ('Take photo', 'تصویر لیں'),
+    'photo.gallery': ('From gallery', 'گیلری سے'),
+    'photo.attached': ('Photo attached', 'تصویر لگ گئی'),
+
+    // Team
+    'team.add': ('Add salesman', 'سیلز مین شامل کریں'),
+    'team.none': ('No salesmen yet', 'ابھی کوئی سیلز مین نہیں'),
+    'shop.addHere': ('Add shop', 'دکان شامل کریں'),
   };
 }
