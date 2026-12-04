@@ -22,6 +22,26 @@ export const PERMISSIONS = {
   'settings.manage': 'Change settings',
   'imports.run': 'Import data from Excel',
   'audit.view': 'View audit log',
+  // Phase 2
+  'stock.view': 'View stock',
+  'stock.manage': 'Stock in from production and adjustments',
+  'transfers.manage': 'Send transfers between depots',
+  'transfers.receive': 'Receive transfers at a depot',
+  'schemes.manage': 'Create and edit company schemes',
+  'orders.view': 'View distributor orders',
+  'orders.create': 'Create and submit distributor orders',
+  'orders.approve': 'Release orders for dispatch, cancel orders',
+  'dispatch.manage': 'Dispatch orders, print invoices and gate passes',
+  'dispatch.receive': 'Confirm receipt of dispatched stock',
+  'payments.view': 'View payments',
+  'payments.create': 'Record payments',
+  'payments.verify': 'Verify, reject and clear payments and cheques',
+  'claims.view': 'View claims',
+  'claims.create': 'Raise claims',
+  'claims.verify': 'Verify claims (Sales Officer)',
+  'claims.receive': 'Receive returned stock at depot',
+  'claims.approve': 'Approve claims and credit the ledger',
+  'reports.view': 'View reports',
 } as const;
 
 export type Permission = keyof typeof PERMISSIONS;
@@ -38,7 +58,10 @@ export interface RoleDef {
   permissions: Permission[];
 }
 
-const VIEW_ALL: Permission[] = ['users.view', 'org.view', 'shops.view', 'products.view', 'ledger.view', 'settings.view'];
+const VIEW_ALL: Permission[] = [
+  'users.view', 'org.view', 'shops.view', 'products.view', 'ledger.view', 'settings.view',
+  'stock.view', 'orders.view', 'payments.view', 'claims.view', 'reports.view',
+];
 
 /** System roles from SRS section 3. */
 export const SYSTEM_ROLES: RoleDef[] = [
@@ -50,21 +73,40 @@ export const SYSTEM_ROLES: RoleDef[] = [
   { code: 'owner', nameEn: 'Owner', nameUr: 'مالک', scope: 'all', bindDevice: false, permissions: [...VIEW_ALL, 'audit.view'] },
   {
     code: 'accounts', nameEn: 'Accounts', nameUr: 'اکاؤنٹس', scope: 'all', bindDevice: false,
-    permissions: ['org.view', 'shops.view', 'products.view', 'ledger.view', 'ledger.opening', 'settings.view'],
+    permissions: [
+      'org.view', 'shops.view', 'products.view', 'ledger.view', 'ledger.opening', 'settings.view',
+      'stock.view', 'orders.view', 'orders.create', 'orders.approve', 'payments.view', 'payments.create', 'payments.verify',
+      'claims.view', 'claims.approve', 'reports.view',
+    ],
   },
-  { code: 'dispatch', nameEn: 'Dispatch / Store', nameUr: 'ڈسپیچ / اسٹور', scope: 'all', bindDevice: false, permissions: ['org.view', 'products.view'] },
-  { code: 'depot_keeper', nameEn: 'Depot Keeper', nameUr: 'ڈپو کیپر', scope: 'depot', bindDevice: false, permissions: ['org.view', 'products.view'] },
+  {
+    code: 'dispatch', nameEn: 'Dispatch / Store', nameUr: 'ڈسپیچ / اسٹور', scope: 'all', bindDevice: false,
+    permissions: [
+      'org.view', 'products.view', 'stock.view', 'stock.manage', 'transfers.manage', 'transfers.receive', 'orders.view', 'orders.create',
+      'dispatch.manage', 'dispatch.receive', 'claims.view', 'claims.receive', 'reports.view',
+    ],
+  },
+  {
+    code: 'depot_keeper', nameEn: 'Depot Keeper', nameUr: 'ڈپو کیپر', scope: 'depot', bindDevice: false,
+    permissions: ['org.view', 'products.view', 'stock.view', 'transfers.manage', 'transfers.receive', 'orders.view', 'dispatch.manage', 'claims.view', 'claims.receive'],
+  },
   {
     code: 'zm', nameEn: 'Zonal Manager', nameUr: 'زونل مینیجر', scope: 'zone', bindDevice: true,
-    permissions: ['users.view', 'org.view', 'shops.view', 'products.view', 'ledger.view'],
+    permissions: ['users.view', 'org.view', 'shops.view', 'products.view', 'ledger.view', 'stock.view', 'orders.view', 'payments.view', 'claims.view', 'reports.view'],
   },
   {
     code: 'so', nameEn: 'Sales Officer', nameUr: 'سیلز آفیسر', scope: 'so', bindDevice: true,
-    permissions: ['users.view', 'org.view', 'shops.view', 'products.view', 'ledger.view'],
+    permissions: [
+      'users.view', 'org.view', 'shops.view', 'products.view', 'ledger.view', 'stock.view', 'orders.view', 'orders.create',
+      'payments.view', 'payments.create', 'claims.view', 'claims.create', 'claims.verify', 'reports.view',
+    ],
   },
   {
     code: 'distributor', nameEn: 'Distributor', nameUr: 'ڈسٹری بیوٹر', scope: 'distributor', bindDevice: true,
-    permissions: ['users.view', 'salesmen.manage', 'org.view', 'routes.manage', 'shops.view', 'shops.manage', 'products.view', 'ledger.view'],
+    permissions: [
+      'users.view', 'salesmen.manage', 'org.view', 'routes.manage', 'shops.view', 'shops.manage', 'products.view', 'ledger.view',
+      'stock.view', 'orders.view', 'orders.create', 'dispatch.receive', 'payments.view', 'payments.create', 'claims.view', 'claims.create',
+    ],
   },
   { code: 'salesman', nameEn: 'Salesman', nameUr: 'سیلز مین', scope: 'salesman', bindDevice: true, permissions: ['shops.view', 'products.view'] },
 ];

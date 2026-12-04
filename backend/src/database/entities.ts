@@ -8,8 +8,19 @@ import { LedgerEntry } from '../modules/ledger/ledger-entry.entity';
 import { AuditLog } from '../modules/audit/audit-log.entity';
 import { Setting } from '../modules/settings/setting.entity';
 import { ImportJob } from '../modules/imports/import-job.entity';
+import { DocSequence } from '../modules/numbering/numbering';
+import { Batch, StockDoc, StockLocation, StockMovement } from '../modules/stock/stock.entities';
+import { Transfer, TransferLine } from '../modules/transfers/transfer.entities';
+import { Scheme } from '../modules/schemes/scheme.entity';
+import { Dispatch, DispatchLine, PrimaryOrder, PrimaryOrderLine } from '../modules/orders/order.entities';
+import { StoredFile } from '../modules/files/stored-file.entity';
+import { Payment } from '../modules/payments/payment.entity';
+import { Claim, ClaimLine } from '../modules/claims/claim.entities';
 
 export const ENTITIES = [
   Role, User, Device, Session, Zone, Depot, Distributor, RouteEntity, Shop,
   Product, ProductPrice, LedgerEntry, AuditLog, Setting, ImportJob,
+  // Phase 2
+  DocSequence, StockLocation, Batch, StockMovement, StockDoc, Transfer, TransferLine, Scheme,
+  PrimaryOrder, PrimaryOrderLine, Dispatch, DispatchLine, StoredFile, Payment, Claim, ClaimLine,
 ];

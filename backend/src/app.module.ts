@@ -25,6 +25,23 @@ import { LedgerService } from './modules/ledger/ledger.service';
 import { ImportsService } from './modules/imports/imports.service';
 import { ImportsController } from './modules/imports/imports.controller';
 import { HealthController } from './modules/health/health.controller';
+import { StockService } from './modules/stock/stock.service';
+import { StockController } from './modules/stock/stock.controller';
+import { TransfersService } from './modules/transfers/transfers.service';
+import { TransfersController } from './modules/transfers/transfers.controller';
+import { SchemesService } from './modules/schemes/schemes.service';
+import { SchemesController } from './modules/schemes/schemes.controller';
+import { OrdersService } from './modules/orders/orders.service';
+import { OrdersController } from './modules/orders/orders.controller';
+import { FilesService } from './modules/files/files.service';
+import { FilesController } from './modules/files/files.controller';
+import { PaymentsService } from './modules/payments/payments.service';
+import { PaymentsController } from './modules/payments/payments.controller';
+import { ClaimsService } from './modules/claims/claims.service';
+import { ClaimsController } from './modules/claims/claims.controller';
+import { ReportsService } from './modules/reports/reports.service';
+import { ReportsController } from './modules/reports/reports.controller';
+import { RoleSeeder } from './database/role-seeder';
 
 @Module({
   imports: [
@@ -48,9 +65,11 @@ import { HealthController } from './modules/health/health.controller';
   controllers: [
     HealthController, AuthController, UsersController, RbacController, OrgController,
     ProductsController, SettingsController, AuditController, ImportsController,
+    StockController, TransfersController, SchemesController, OrdersController, FilesController, PaymentsController, ClaimsController, ReportsController,
   ],
   providers: [
     AuthService, AuditService, SettingsService, ScopeService, OrgService, UsersService, ProductsService, LedgerService, ImportsService,
+    StockService, TransfersService, SchemesService, OrdersService, FilesService, PaymentsService, ClaimsService, ReportsService, RoleSeeder,
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_FILTER, useClass: AppErrorFilter },
   ],

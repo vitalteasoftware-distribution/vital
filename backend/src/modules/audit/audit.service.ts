@@ -66,7 +66,7 @@ export class AuditService {
     if (q.entity) qb.andWhere('a.entity = :entity', { entity: q.entity });
     if (q.entityId) qb.andWhere('a.entity_id = :entityId', { entityId: q.entityId });
     if (q.from) qb.andWhere('a.at >= :from', { from: q.from });
-    if (q.to) qb.andWhere(`a.at < (:to::date + interval '1 day')`, { to: q.to });
+    if (q.to) qb.andWhere(`a.at < (CAST(:to AS date) + interval '1 day')`, { to: q.to });
     if (q.q) qb.andWhere('(a.action ILIKE :q OR a.entity ILIKE :q)', { q: `%${q.q}%` });
     const [items, total] = await qb.skip((q.page - 1) * q.pageSize).take(q.pageSize).getManyAndCount();
     return pageOf(items, total, q);
