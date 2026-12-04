@@ -1,0 +1,90 @@
+/**
+ * Bilingual messages (English / Urdu). Every error the API returns carries a stable
+ * `code` plus a `message` in the caller's language, so the apps can show it directly.
+ */
+export type Lang = 'en' | 'ur';
+
+type Dict = Record<string, { en: string; ur: string }>;
+
+export const MESSAGES: Dict = {
+  INTERNAL_ERROR: { en: 'Something went wrong. Please try again.', ur: 'کچھ غلط ہو گیا۔ براہ کرم دوبارہ کوشش کریں۔' },
+  VALIDATION_FAILED: { en: 'Some fields are missing or invalid.', ur: 'کچھ معلومات موجود نہیں یا غلط ہیں۔' },
+  NOT_FOUND: { en: '{entity} not found.', ur: '{entity} نہیں ملا۔' },
+  ALREADY_EXISTS: { en: '{entity} with this {field} already exists.', ur: 'اس {field} کے ساتھ {entity} پہلے سے موجود ہے۔' },
+  UNAUTHORIZED: { en: 'Please log in again.', ur: 'براہ کرم دوبارہ لاگ اِن کریں۔' },
+  FORBIDDEN: { en: 'You do not have permission for this action.', ur: 'آپ کو اس کام کی اجازت نہیں ہے۔' },
+  OUT_OF_SCOPE: { en: 'This record is outside your area.', ur: 'یہ ریکارڈ آپ کے علاقے سے باہر ہے۔' },
+  INVALID_CREDENTIALS: { en: 'Wrong username or password.', ur: 'یوزر نیم یا پاس ورڈ غلط ہے۔' },
+  ACCOUNT_LOCKED: {
+    en: 'Too many wrong attempts. Try again after {minutes} minutes.',
+    ur: 'بہت زیادہ غلط کوششیں۔ {minutes} منٹ بعد دوبارہ کوشش کریں۔',
+  },
+  ACCOUNT_DISABLED: {
+    en: 'Your account is not active. Please contact the admin.',
+    ur: 'آپ کا اکاؤنٹ فعال نہیں ہے۔ براہ کرم ایڈمن سے رابطہ کریں۔',
+  },
+  DEVICE_MISMATCH: {
+    en: 'This account is linked to another phone. Ask the admin to reset your device.',
+    ur: 'یہ اکاؤنٹ کسی اور فون سے منسلک ہے۔ ایڈمن سے ڈیوائس ری سیٹ کروائیں۔',
+  },
+  DEVICE_REQUIRED: { en: 'Device information is missing.', ur: 'ڈیوائس کی معلومات موجود نہیں۔' },
+  APP_UPDATE_REQUIRED: {
+    en: 'Please update the app to version {min} or newer.',
+    ur: 'براہ کرم ایپ کو ورژن {min} یا نئے ورژن پر اپ ڈیٹ کریں۔',
+  },
+  PASSWORD_CHANGE_REQUIRED: { en: 'Please set a new password first.', ur: 'پہلے نیا پاس ورڈ بنائیں۔' },
+  WRONG_CURRENT_PASSWORD: { en: 'Current password is wrong.', ur: 'موجودہ پاس ورڈ غلط ہے۔' },
+  WEAK_PASSWORD: {
+    en: 'Password must be at least 8 characters and include a letter and a number.',
+    ur: 'پاس ورڈ کم از کم 8 حروف کا ہو اور اس میں حرف اور ہندسہ دونوں ہوں۔',
+  },
+  ROLE_NOT_ALLOWED: { en: 'You cannot create or edit users with this role.', ur: 'آپ اس رول کے یوزر نہیں بنا سکتے۔' },
+  HIERARCHY_INVALID: { en: '{detail}', ur: '{detail}' },
+  OPENING_EXISTS: {
+    en: 'An opening balance is already posted for this account.',
+    ur: 'اس اکاؤنٹ کا اوپننگ بیلنس پہلے سے درج ہے۔',
+  },
+  PRICE_DATE_EXISTS: {
+    en: 'A price for this product on this date already exists.',
+    ur: 'اس تاریخ کے لیے اس پروڈکٹ کی قیمت پہلے سے موجود ہے۔',
+  },
+  IMPORT_HAS_ERRORS: {
+    en: 'The file has {count} errors. Fix them and upload again.',
+    ur: 'فائل میں {count} غلطیاں ہیں۔ درست کر کے دوبارہ اپ لوڈ کریں۔',
+  },
+  IMPORT_ALREADY_COMMITTED: { en: 'This import was already saved.', ur: 'یہ امپورٹ پہلے ہی محفوظ ہو چکی ہے۔' },
+  IMPORT_BAD_FILE: { en: 'The file could not be read. Use the Excel template.', ur: 'فائل پڑھی نہیں جا سکی۔ ایکسل ٹیمپلیٹ استعمال کریں۔' },
+  SETTING_UNKNOWN: { en: 'Unknown setting: {key}.', ur: 'نامعلوم سیٹنگ: {key}۔' },
+  SETTING_INVALID: { en: 'Invalid value for setting {key}.', ur: 'سیٹنگ {key} کی ویلیو درست نہیں۔' },
+};
+
+/** Entity names used inside NOT_FOUND / ALREADY_EXISTS messages. */
+export const ENTITY_NAMES: Dict = {
+  user: { en: 'User', ur: 'یوزر' },
+  role: { en: 'Role', ur: 'رول' },
+  zone: { en: 'Zone', ur: 'زون' },
+  depot: { en: 'Depot', ur: 'ڈپو' },
+  distributor: { en: 'Distributor', ur: 'ڈسٹری بیوٹر' },
+  route: { en: 'Route', ur: 'روٹ' },
+  shop: { en: 'Shop', ur: 'دکان' },
+  product: { en: 'Product', ur: 'پروڈکٹ' },
+  import: { en: 'Import', ur: 'امپورٹ' },
+  code: { en: 'code', ur: 'کوڈ' },
+  username: { en: 'username', ur: 'یوزر نیم' },
+};
+
+export function pickLang(header?: string | null, fallback: Lang = 'en'): Lang {
+  if (!header) return fallback;
+  return header.toLowerCase().startsWith('ur') ? 'ur' : header.toLowerCase().startsWith('en') ? 'en' : fallback;
+}
+
+export function translate(code: string, lang: Lang, params: Record<string, unknown> = {}): string {
+  const entry = MESSAGES[code] ?? MESSAGES.INTERNAL_ERROR;
+  let text = entry[lang];
+  for (const [k, v] of Object.entries(params)) {
+    let value = String(v);
+    if ((k === 'entity' || k === 'field') && ENTITY_NAMES[value]) value = ENTITY_NAMES[value][lang];
+    text = text.split(`{${k}}`).join(value);
+  }
+  return text;
+}
