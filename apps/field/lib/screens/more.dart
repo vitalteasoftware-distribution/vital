@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:vital_core/vital_core.dart';
 
 import '../ui.dart';
+import 'field_ops.dart';
 import 'login.dart';
 
 class MoreScreen extends StatelessWidget {
@@ -33,6 +34,9 @@ class MoreScreen extends StatelessWidget {
         if (isDist) item(Icons.warehouse_outlined, 'more.stock', const StockScreen()),
         if (session.can('salesmen.manage')) item(Icons.groups_outlined, 'more.team', const TeamScreen()),
         if (session.can('routes.manage')) item(Icons.route_outlined, 'more.routes', const RoutesScreen()),
+        if (session.can('loads.manage')) item(Icons.local_shipping_outlined, 'more.loads', const LoadsScreen()),
+        if (session.can('dayclose.manage')) item(Icons.task_alt, 'more.closing', const DayClosingScreen()),
+        if (session.can('discounts.decide')) item(Icons.verified_outlined, 'more.discounts', const DiscountsScreen()),
         if (session.can('distributor.settings')) item(Icons.tune, 'more.settings', const DistributorSettingsScreen()),
         const Divider(),
         ListTile(

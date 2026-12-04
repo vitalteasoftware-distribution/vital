@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:vital_core/vital_core.dart';
 
 import '../ui.dart';
+import '../salesman/screens.dart';
 import 'distributor_home.dart';
 import 'more.dart';
 import 'orders.dart';
@@ -24,6 +25,7 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final s = context.s;
     final session = context.watch<SessionController>();
+    if (session.profile!.roleCode == 'salesman') return const SalesmanShell();
     final isDist = session.profile!.roleCode == 'distributor';
     final tabs = <(String, IconData, Widget)>[
       isDist ? ('tab.home', Icons.home_outlined, const DistributorHome()) : ('tab.plan', Icons.today_outlined, const PlanScreen()),

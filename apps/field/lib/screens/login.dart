@@ -4,7 +4,7 @@ import 'package:vital_core/vital_core.dart';
 
 import '../ui.dart';
 
-const kFieldRoles = {'so', 'zm', 'distributor'};
+const kFieldRoles = {'so', 'zm', 'distributor', 'salesman'};
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -41,7 +41,7 @@ class _LoginScreenState extends State<LoginScreen> {
       await session.login(_user.text, _pass.text);
       final role = session.profile!.roleCode;
       if (!kFieldRoles.contains(role)) {
-        final msg = s.t(role == 'salesman' ? 'field.salesmanRole' : 'field.officeRole');
+        final msg = s.t('field.officeRole');
         await session.logout();
         setState(() => _error = msg);
       }

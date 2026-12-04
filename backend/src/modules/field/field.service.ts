@@ -125,6 +125,15 @@ export class FieldService {
       numbering: { prefix: ctx.prefix, bill: await lastSeq('shop_bills', 'bill_no'), receipt: await lastSeq('shop_receipts', 'receipt_no'), return: await lastSeq('shop_returns', 'return_no') },
       day: todayDay ? { id: todayDay.id, date: todayDay.dayDate, status: todayDay.status } : null,
       unsettledDays: days.filter((x) => x.status !== 'closed' && x.dayDate < date).length,
+      // Today's totals as the server has them, so a reinstalled phone still shows the day.
+      todayTotals: await m
+        .query(
+          `SELECT (SELECT COALESCE(SUM(net),0) FROM shop_bills WHERE salesman_user_id = $1 AND kind = 'van_sale' AND (bill_at + interval '5 hours')::date = $2) AS "vanSales",
+                  (SELECT COALESCE(SUM(net),0) FROM shop_bills WHERE salesman_user_id = $1 AND kind = 'booking' AND (bill_at + interval '5 hours')::date = $2) AS "bookings",
+                  (SELECT COALESCE(SUM(amount),0) FROM shop_receipts WHERE salesman_user_id = $1 AND method = 'cash' AND (received_at + interval '5 hours')::date = $2) AS "cash"`,
+          [ctx.user.id, date],
+        )
+        .then(([r]) => ({ vanSales: toRupees(Number(r.vanSales)), bookings: toRupees(Number(r.bookings)), cash: toRupees(Number(r.cash)) })),
       maxUnsettledDays: await this.settings.get<number | null>('dayclose.max_unsettled_days'),
       discountLimits: { soMaxPct: await this.settings.get('discount.so_max_pct'), zmMaxPct: await this.settings.get('discount.zm_max_pct') },
       routes: routes.map((r) => ({ id: r.id, code: r.code, nameEn: r.nameEn, nameUr: r.nameUr, weekdays: r.weekdays, mine: r.salesmanUserId === ctx.user.id })),
@@ -145,7 +154,7 @@ export class FieldService {
       vehicleStock: vStock.map((v) => ({ productId: v.product_id, qtyInner: Number(v.q) })),
       deliveries: bookings.map((b) => ({
         id: b.id, billNo: b.billNo, shopId: b.shopId, billAt: b.billAt, net: toRupees(b.net), invoiceTiming: b.invoiceTiming,
-        lines: bookingLines.filter((l) => l.billId === b.id).map((l) => ({ productId: l.productId, qtyOuter: l.qtyOuter, qtyInner: l.qtyInner, qtyTotal: l.qtyTotal, isFree: l.isFree })),
+        lines: bookingLines.filter((l) => l.billId === b.id).map((l) => ({ productId: l.productId, qtyOuter: l.qtyOuter, qtyInner: l.qtyInner, qtyTotal: l.qtyTotal, isFree: l.isFree, gross: toRupees(l.gross) })),
       })),
     };
   }
