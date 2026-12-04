@@ -5,6 +5,11 @@ import {
   UpdateDepotDto, UpdateDistributorDto, UpdateRouteDto, UpdateShopDto, UpdateZoneDto, ZoneDto,
 } from './org.dto';
 import { AuthUser, CurrentUser, RequirePermissions } from '../../common/auth-user';
+import { IsIn } from 'class-validator';
+
+class DistributorSettingsDto {
+  @IsIn(['booking', 'delivery']) invoiceTiming: 'booking' | 'delivery';
+}
 import { LedgerService } from '../ledger/ledger.service';
 import { ScopeService } from './scope.service';
 import { toPaisa } from '../../common/money';
@@ -46,6 +51,13 @@ export class OrgController {
   updateDistributor(@Param('id', UUID) id: string, @Body() dto: UpdateDistributorDto, @CurrentUser() u: AuthUser) {
     return this.org.updateDistributor(id, dto, u);
   }
+  /** The distributor's own settings (order-booking invoice timing). */
+  @Patch('distributors/:id/settings') @RequirePermissions('distributor.settings', 'org.manage')
+  async distributorSettings(@Param('id', UUID) id: string, @Body() dto: DistributorSettingsDto, @CurrentUser() u: AuthUser) {
+    await this.scope.assertDistributor(u, id);
+    return this.org.updateDistributor(id, { invoiceTiming: dto.invoiceTiming }, u);
+  }
+
   @Post('distributors/:id/opening-balance') @RequirePermissions('ledger.opening')
   async distributorOpening(@Param('id', UUID) id: string, @Body() dto: OpeningBalanceDto, @CurrentUser() u: AuthUser) {
     await this.scope.assertDistributor(u, id);

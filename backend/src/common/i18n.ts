@@ -98,6 +98,7 @@ export const ENTITY_NAMES: Dict = {
   payment: { en: 'Payment', ur: 'ادائیگی' },
   claim: { en: 'Claim', ur: 'کلیم' },
   file: { en: 'File', ur: 'فائل' },
+  plan: { en: 'Deposit plan', ur: 'ڈپازٹ پلان' },
   code: { en: 'code', ur: 'کوڈ' },
   username: { en: 'username', ur: 'یوزر نیم' },
 };

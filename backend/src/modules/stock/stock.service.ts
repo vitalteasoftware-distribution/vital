@@ -9,7 +9,8 @@ import { AuthUser } from '../../common/auth-user';
 import { AuditService } from '../audit/audit.service';
 import { nextDocNo } from '../numbering/numbering';
 import { kgOf, splitQty, today } from '../../common/qty';
-import { AdjustmentDto, ProductionInDto, StockQuery } from './stock.dto';
+import { AdjustmentDto, DistributorCountDto, ProductionInDto, StockQuery } from './stock.dto';
+import { ScopeService } from '../org/scope.service';
 
 /** Owner id used for the single, company-wide locations (transit, loss, production). */
 export const GLOBAL_OWNER = '00000000-0000-0000-0000-000000000000';
@@ -37,6 +38,7 @@ export class StockService {
     @InjectRepository(StockMovement) private readonly movements: Repository<StockMovement>,
     @InjectRepository(Batch) private readonly batches: Repository<Batch>,
     private readonly audit: AuditService,
+    private readonly scope: ScopeService,
   ) {}
 
   // ---------- locations ----------
@@ -224,6 +226,55 @@ export class StockService {
       }
       await this.audit.log({ actor: user, action: 'create', entity: 'stock_doc', entityId: doc.id, after: { ...doc, lines: dto.lines } }, m);
       return doc;
+    });
+  }
+
+  /**
+   * A distributor's physical count. Each product's difference is booked against the loss account:
+   * extra stock goes into an OPENING batch (stock that existed before the system), missing stock is
+   * taken oldest-expiry first. Products not listed are not changed.
+   */
+  async countDistributor(dto: DistributorCountDto, user: AuthUser) {
+    await this.scope.assertDistributor(user, dto.distributorId);
+    if (!dto.lines.length) throw new AppError('EMPTY_LINES', 422);
+    return this.ds.transaction(async (m) => {
+      const doc = await m.getRepository(StockDoc).save(
+        m.getRepository(StockDoc).create({
+          docNo: await nextDocNo(m, 'CNT'), type: 'distributor_count', depotId: null, distributorId: dto.distributorId,
+          docDate: today(), note: dto.note ?? null, createdBy: user.id,
+        }),
+      );
+      const loc = await this.location(m, 'distributor', dto.distributorId);
+      const loss = await this.location(m, 'loss');
+      const changes: Array<{ productId: string; system: number; counted: number }> = [];
+      for (const l of dto.lines) {
+        const p = await m.getRepository(Product).findOneBy({ id: l.productId });
+        if (!p) throw AppError.notFound('product');
+        await this.lock(m, loc.id, p.id);
+        const system = await this.available(m, loc.id, p.id);
+        const counted = l.qtyOuter * p.innerPerOuter + l.qtyInner;
+        const diff = counted - system;
+        changes.push({ productId: p.id, system, counted });
+        if (diff > 0) {
+          const batch = await this.findOrCreateBatch(m, p, 'OPENING', '2099-12-31');
+          await this.move(m, { from: loss.id, to: loc.id, productId: p.id, batchId: batch.id, qty: diff, docType: 'count', docId: doc.id, docNo: doc.docNo, reason: 'Count: extra', by: user.id });
+        } else if (diff < 0) {
+          let left = -diff;
+          const rows: Array<{ batch_id: string; q: string }> = await m.query(
+            `SELECT s.batch_id, SUM(s.qty) AS q FROM stock_movements s JOIN batches b ON b.id = s.batch_id
+             WHERE s.location_id = $1 AND s.product_id = $2 GROUP BY s.batch_id, b.expiry_date HAVING SUM(s.qty) > 0 ORDER BY b.expiry_date`,
+            [loc.id, p.id],
+          );
+          for (const r of rows) {
+            if (left <= 0) break;
+            const take = Math.min(left, Number(r.q));
+            await this.move(m, { from: loc.id, to: loss.id, productId: p.id, batchId: r.batch_id, qty: take, docType: 'count', docId: doc.id, docNo: doc.docNo, reason: 'Count: missing', by: user.id });
+            left -= take;
+          }
+        }
+      }
+      await this.audit.log({ actor: user, action: 'count', entity: 'stock_doc', entityId: doc.id, after: { distributorId: dto.distributorId, changes } }, m);
+      return { ...doc, changes };
     });
   }
 

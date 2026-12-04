@@ -31,6 +31,19 @@ export class AdjustmentDto {
   @IsArray() @ArrayMaxSize(200) @ValidateNested({ each: true }) @Type(() => AdjustmentLine) lines: AdjustmentLine[];
 }
 
+export class CountLine {
+  @IsUUID() productId: string;
+  @IsInt() @Min(0) qtyOuter: number;
+  @IsInt() @Min(0) qtyInner: number;
+}
+
+/** Physical count of a distributor's saleable stock; the system is corrected to match. */
+export class DistributorCountDto {
+  @IsUUID() distributorId: string;
+  @IsOptional() @IsString() @MaxLength(250) note?: string;
+  @IsArray() @ArrayMaxSize(200) @ValidateNested({ each: true }) @Type(() => CountLine) lines: CountLine[];
+}
+
 export class StockQuery {
   @IsOptional() @IsIn(['depot', 'depot_returns', 'distributor', 'distributor_returns']) kind?: string;
   @IsOptional() @IsUUID() ownerId?: string;

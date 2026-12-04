@@ -59,8 +59,9 @@ export class StockMovement {
 export class StockDoc {
   @PrimaryGeneratedColumn('uuid') id: string;
   @Index({ unique: true }) @Column({ name: 'doc_no' }) docNo: string;
-  @Column({ type: 'varchar', length: 20 }) type: 'production_in' | 'adjustment';
-  @Column({ name: 'depot_id', type: 'uuid' }) depotId: string;
+  @Column({ type: 'varchar', length: 20 }) type: 'production_in' | 'adjustment' | 'distributor_count';
+  @Column({ name: 'depot_id', type: 'uuid', nullable: true }) depotId: string | null;
+  @Column({ name: 'distributor_id', type: 'uuid', nullable: true }) distributorId: string | null;
   @Column({ name: 'doc_date', type: 'date' }) docDate: string;
   @Column({ type: 'varchar', nullable: true }) note: string | null;
   @Column({ name: 'created_by', type: 'uuid' }) createdBy: string;

@@ -16,6 +16,7 @@ import { Dispatch, DispatchLine, PrimaryOrder, PrimaryOrderLine } from '../modul
 import { StoredFile } from '../modules/files/stored-file.entity';
 import { Payment } from '../modules/payments/payment.entity';
 import { Claim, ClaimLine } from '../modules/claims/claim.entities';
+import { DepositPlanLine } from '../modules/plans/plan.entities';
 
 export const ENTITIES = [
   Role, User, Device, Session, Zone, Depot, Distributor, RouteEntity, Shop,
@@ -23,4 +24,6 @@ export const ENTITIES = [
   // Phase 2
   DocSequence, StockLocation, Batch, StockMovement, StockDoc, Transfer, TransferLine, Scheme,
   PrimaryOrder, PrimaryOrderLine, Dispatch, DispatchLine, StoredFile, Payment, Claim, ClaimLine,
+  // Phase 3
+  DepositPlanLine,
 ];

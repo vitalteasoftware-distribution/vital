@@ -2,7 +2,7 @@ import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query } from '@nestj
 import { Type } from 'class-transformer';
 import { IsInt, IsOptional, Max, Min } from 'class-validator';
 import { StockService } from './stock.service';
-import { AdjustmentDto, MovementQuery, ProductionInDto, StockQuery } from './stock.dto';
+import { AdjustmentDto, DistributorCountDto, MovementQuery, ProductionInDto, StockQuery } from './stock.dto';
 import { AuthUser, CurrentUser, RequirePermissions } from '../../common/auth-user';
 import { SettingsService } from '../settings/settings.service';
 
@@ -33,6 +33,9 @@ export class StockController {
 
   @Post('production-in') @RequirePermissions('stock.manage')
   productionIn(@Body() dto: ProductionInDto, @CurrentUser() u: AuthUser) { return this.stock.productionIn(dto, u); }
+
+  @Post('distributor-count') @RequirePermissions('stock.count', 'stock.manage')
+  count(@Body() dto: DistributorCountDto, @CurrentUser() u: AuthUser) { return this.stock.countDistributor(dto, u); }
 
   @Post('adjustments') @RequirePermissions('stock.manage')
   adjust(@Body() dto: AdjustmentDto, @CurrentUser() u: AuthUser) { return this.stock.adjust(dto, u); }
