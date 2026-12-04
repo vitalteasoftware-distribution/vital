@@ -12,15 +12,15 @@ The full requirements are in the approved SRS (Claude Docs: "Vital Tea Distribut
 | `apps/office/` | Office desktop app for Windows (Flutter) |
 | `packages/core/` | Shared Flutter code: API client, login session, English/Urdu text. The Android app (Phase 3) will reuse it |
 | `scripts/backup.sh` | Nightly database backup with 30-day retention |
-| `docs/` | Deployment guide for IT, and the Phase 1 setup guide |
+| `docs/` | Deployment guide for IT, Phase 1 setup guide, Phase 2 daily-work guide |
 
 ## Status
 
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 1. Foundation | Login and roles, phone binding, English/Urdu, zones, depots, distributors, routes, shops, products, dated prices, opening balances, settings, audit log, Excel import, office desktop app | **Done** |
-| 2. Company operations | Stock, transfers, orders, dispatch, payments and cheques, ledgers, returns | Next |
-| 3. SO and distributor app | Deposit plan, distributor orders and payments (Android) | |
+| 2. Company operations | Stock with batches and expiry, transfers, schemes, orders with credit check, dispatch with invoice/gate pass/loading list, receipt and shortage claims, payments and cheques, return claims, reports with Excel export | **Done** |
+| 3. SO and distributor app | Deposit plan, distributor orders and payments (Android) | Next |
 | 4. Salesman app | Van sale, booking, delivery, offline sync, printing, day closing | |
 | 5. Reports and control | Daily reports, targets, claims, help desk, dashboards | |
 

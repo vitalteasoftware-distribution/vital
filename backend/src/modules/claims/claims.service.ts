@@ -237,6 +237,8 @@ export class ClaimsService {
         productCode: l.product?.code,
         productName: l.product?.nameEn,
         productNameUr: l.product?.nameUr,
+        outerUnit: l.product?.outerUnit,
+        innerUnit: l.product?.innerUnit,
         batchNo: l.batch?.batchNo,
         qtyInner: l.qtyInner,
         qty: l.product ? splitQty(l.qtyInner, l.product.innerPerOuter) : null,

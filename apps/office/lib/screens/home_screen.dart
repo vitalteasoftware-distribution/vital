@@ -13,6 +13,29 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late final Future<Map<String, num?>> _stats = _load();
+  late final Future<List<(String, num, IconData)>> _todo = _loadTodo();
+
+  /// Work waiting for this user, by permission.
+  Future<List<(String, num, IconData)>> _loadTodo() async {
+    final api = context.api;
+    final session = context.session;
+    Future<num> total(String path, Map<String, dynamic> q) async {
+      try {
+        return (await api.get(path, {...q, 'pageSize': 1}))['total'] as num;
+      } catch (_) {
+        return 0;
+      }
+    }
+
+    return [
+      if (session.can('orders.approve')) ('todo.ordersToApprove', await total('/orders', {'status': 'submitted'}), Icons.fact_check_outlined),
+      if (session.can('dispatch.manage')) ('todo.ordersToDispatch', await total('/orders', {'status': 'ready,part_dispatched'}), Icons.local_shipping_outlined),
+      if (session.can('payments.verify')) ('todo.paymentsToVerify', await total('/payments', {'status': 'submitted'}), Icons.payments_outlined),
+      if (session.can('payments.verify')) ('todo.chequesDue', await total('/payments', {'chequesDueInDays': 7}), Icons.event_note_outlined),
+      if (session.can('claims.view')) ('todo.claimsOpen', await total('/claims', {'status': 'submitted,verified,received'}), Icons.assignment_return_outlined),
+      if (session.can('orders.view')) ('todo.inTransit', await total('/dispatches', {'status': 'dispatched'}), Icons.route_outlined),
+    ];
+  }
 
   Future<Map<String, num?>> _load() async {
     final api = context.api;
@@ -80,6 +103,28 @@ class _HomeScreenState extends State<HomeScreen> {
         },
       ),
       const SizedBox(height: 24),
+      FutureBuilder(
+        future: _todo,
+        builder: (context, snap) {
+          final items = snap.data ?? [];
+          if (items.isEmpty) return const SizedBox();
+          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(s.t('home.todo'), style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Wrap(spacing: 16, runSpacing: 16, children: [
+              for (final (k, n, icon) in items)
+                SizedBox(
+                  width: 220,
+                  child: Card(
+                    color: n > 0 ? Theme.of(context).colorScheme.tertiaryContainer : null,
+                    child: ListTile(leading: Icon(icon), title: Text(s.t(k)), trailing: Ltr('$n', style: Theme.of(context).textTheme.titleLarge)),
+                  ),
+                ),
+            ]),
+            const SizedBox(height: 24),
+          ]);
+        },
+      ),
       Card(
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
         child: Padding(padding: const EdgeInsets.all(16), child: Text(s.t('home.phaseNote'))),

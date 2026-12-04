@@ -17,6 +17,12 @@ export class SettingsController {
     return this.settings.all();
   }
 
+  /** Company name and receipt footer, for printing; any signed-in user. */
+  @Get('company')
+  company() {
+    return this.settings.get('company.profile');
+  }
+
   @Put(':key')
   @RequirePermissions('settings.manage')
   set(@Param('key') key: string, @Body() dto: SetSettingDto, @CurrentUser() user: AuthUser) {

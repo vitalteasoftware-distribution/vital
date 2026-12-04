@@ -21,6 +21,20 @@ class Lookups {
     return (res['items'] as List).cast();
   }
 
+  List<Map<String, dynamic>>? _products;
+  Map<String, dynamic>? _company;
+
+  /// Active products with today's price (cached for the session).
+  Future<List<Map<String, dynamic>>> products({bool refresh = false}) async {
+    if (_products == null || refresh) {
+      final res = await api.get('/products', {'pageSize': 500, 'active': 'true'});
+      _products = (res['items'] as List).cast();
+    }
+    return _products!;
+  }
+
+  Future<Map<String, dynamic>> company() async => _company ??= (await api.get('/settings/company') as Map).cast<String, dynamic>();
+
   Future<List<Map<String, dynamic>>> distributors({String? q}) async {
     final res = await api.get('/distributors', {'pageSize': 500, 'q': q});
     return (res['items'] as List).cast();
