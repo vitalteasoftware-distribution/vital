@@ -8,6 +8,7 @@ import 'distributor_home.dart';
 import 'more.dart';
 import 'orders.dart';
 import 'payments.dart';
+import 'phase5.dart';
 import 'plan.dart';
 
 /// Bottom tabs by role: SO/ZM start on the day's plan, distributors on their account summary.
@@ -36,7 +37,7 @@ class _HomeShellState extends State<HomeShell> {
     return Provider.value(
       value: _cache,
       child: Scaffold(
-        body: SafeArea(child: IndexedStack(index: _tab, children: [for (final t in tabs) t.$3])),
+        body: SafeArea(child: Column(children: [const InboxBanner(), Expanded(child: IndexedStack(index: _tab, children: [for (final t in tabs) t.$3]))])),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _tab,
           onDestinationSelected: (i) => setState(() => _tab = i),

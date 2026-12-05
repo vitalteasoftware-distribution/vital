@@ -4,6 +4,7 @@ import 'package:vital_core/vital_core.dart';
 
 import '../ui.dart';
 import 'field_ops.dart';
+import 'phase5.dart';
 import 'login.dart';
 
 class MoreScreen extends StatelessWidget {
@@ -38,6 +39,13 @@ class MoreScreen extends StatelessWidget {
         if (session.can('dayclose.manage')) item(Icons.task_alt, 'more.closing', const DayClosingScreen()),
         if (session.can('discounts.decide')) item(Icons.verified_outlined, 'more.discounts', const DiscountsScreen()),
         if (session.can('distributor.settings')) item(Icons.tune, 'more.settings', const DistributorSettingsScreen()),
+        const Divider(),
+        if (session.can('dailyreports.submit')) item(Icons.assignment_outlined, 'more.dailyReport', const DailyReportScreen()),
+        if (session.can('dailyreports.comment')) item(Icons.assignment_ind_outlined, 'more.teamReports', const TeamReportsScreen()),
+        if (session.can('targets.view')) item(Icons.flag_outlined, 'more.targets', const TargetsScreen()),
+        if (p.roleCode == 'so') item(Icons.request_quote_outlined, 'more.claimZmSo', const ZmSoClaimScreen()),
+        item(Icons.mail_outline, 'more.inbox', const InboxScreen()),
+        if (session.can('tickets.create')) item(Icons.support_agent, 'more.help', const HelpScreen()),
         const Divider(),
         ListTile(
           leading: const Icon(Icons.translate),

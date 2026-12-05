@@ -123,7 +123,7 @@ class _ClaimsScreenState extends State<ClaimsScreen> {
             ),
             SizedBox(
               width: 220,
-              child: dropdown<String>(s.t('claim.type'), _type, {for (final x in ['return', 'dispatch_shortage']) x: s.t('claim.type.$x')}, (v) {
+              child: dropdown<String>(s.t('claim.type'), _type, {for (final x in ['return', 'dispatch_shortage', 'zm_so_discount']) x: s.t('claim.type.$x')}, (v) {
                 setState(() => _type = v);
                 _table.currentState?.reload(page: 1);
               }, allowEmpty: true, emptyLabel: s.t('common.all')),
@@ -222,7 +222,7 @@ class _ClaimDetailState extends State<ClaimDetail> {
           Text(s.t('claim.approveHint'), style: Theme.of(c).textTheme.bodySmall),
           for (final l in lines)
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(flex: 3, child: Padding(padding: const EdgeInsets.only(top: 10), child: Text('${productLabel(l, lang)} · ${Fmt.money(l['amount'])}'))),
+              Expanded(flex: 3, child: Padding(padding: const EdgeInsets.only(top: 10), child: Text('${l['productId'] == null ? (l['description'] ?? '') : productLabel(l, lang)} · ${Fmt.money(l['amount'])}'))),
               const SizedBox(width: 8),
               Expanded(
                 flex: 2,
@@ -285,9 +285,9 @@ class _ClaimDetailState extends State<ClaimDetail> {
           [
             for (final l in (c['lines'] as List).cast<Map>())
               [
-                Text(productLabel(l, lang)),
+                SizedBox(width: 360, child: Text(l['productId'] == null ? (l['description'] ?? '') : productLabel(l, lang))),
                 Ltr(l['batchNo'] ?? ''),
-                Text(qtyText(s, l['qty'], outerUnit: l['outerUnit'], innerUnit: l['innerUnit'])),
+                Text(l['productId'] == null ? '' : qtyText(s, l['qty'], outerUnit: l['outerUnit'], innerUnit: l['innerUnit'])),
                 Ltr(l['qtyReceived'] == null ? '—' : '${l['qtyReceived']}'),
                 Text(s.t('reason.${l['reason']}')),
                 Ltr(Fmt.money(l['amount'], symbol: false)),

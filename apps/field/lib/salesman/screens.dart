@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:vital_core/vital_core.dart';
 
 import '../screens/login.dart';
+import '../screens/phase5.dart';
 import '../ui.dart';
 import 'pricing.dart';
 import 'receipt.dart';
@@ -66,7 +67,7 @@ class _SalesmanShellState extends State<SalesmanShell> {
             ('sm.more', Icons.menu, const SalesmanMore()),
           ];
           return Scaffold(
-            body: SafeArea(child: IndexedStack(index: _tab, children: [for (final t in tabs) t.$3])),
+            body: SafeArea(child: Column(children: [const InboxBanner(), Expanded(child: IndexedStack(index: _tab, children: [for (final t in tabs) t.$3]))])),
             bottomNavigationBar: NavigationBar(
               selectedIndex: _tab,
               onDestinationSelected: (i) => setState(() => _tab = i),
@@ -1036,6 +1037,7 @@ class DayTab extends StatelessWidget {
           padding: const EdgeInsets.all(8),
           child: Row(children: [stat('sm.sales', sales), stat('sm.bookings', bookings), stat('sm.collected', cash)]),
         ),
+        const MyTargetCard(),
         ListTile(title: Text(s.t('sm.vehicleStock'), style: Theme.of(context).textTheme.titleSmall)),
         for (final p in stock) ListTile(dense: true, title: Text(productName(p, lang)), trailing: Ltr(qtyText(p, st.vehicleQty(p['id']), lang))),
         if (stock.isEmpty) Padding(padding: const EdgeInsets.all(16), child: Text(s.t('common.noData'))),
@@ -1066,6 +1068,8 @@ class SalesmanMore extends StatelessWidget {
         const Divider(),
         ListTile(leading: const Icon(Icons.print), title: Text(s.t('sm.printer')), subtitle: Text('${st.printer['name'] ?? '-'}'), onTap: () => openSm(context, const PrinterScreen())),
         ListTile(leading: const Icon(Icons.sync), title: Text(s.t('sm.sync')), onTap: () => st.sync()),
+        ListTile(leading: const Icon(Icons.mail_outline), title: Text(s.t('more.inbox')), onTap: () => openSm(context, const InboxScreen())),
+        ListTile(leading: const Icon(Icons.support_agent), title: Text(s.t('more.help')), onTap: () => openSm(context, const HelpScreen())),
         ListTile(
           leading: const Icon(Icons.translate),
           title: Text(s.t('more.language')),

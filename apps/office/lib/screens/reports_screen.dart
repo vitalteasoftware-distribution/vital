@@ -7,8 +7,12 @@ import 'package:vital_core/vital_core.dart';
 import '../widgets/common.dart';
 import '../widgets/form_dialog.dart';
 
-const _reports = ['primary-sales', 'receivables', 'collections', 'deposit-plan', 'in-transit'];
-const _ranged = {'primary-sales', 'collections', 'deposit-plan'};
+const _reports = [
+  'primary-sales', 'secondary-sales', 'receivables', 'collections', 'deposit-plan', 'in-transit', 'shop-ageing',
+  'field-activity', 'booked-delivered', 'day-closing', 'discounts', 'shop-returns', 'targets',
+];
+const _ranged = {'primary-sales', 'secondary-sales', 'collections', 'deposit-plan', 'field-activity', 'booked-delivered', 'day-closing', 'discounts', 'shop-returns'};
+const _secondaryGroups = ['distributor', 'salesman', 'route', 'shop', 'zone', 'day'];
 /// Reports served outside /reports.
 String _path(String r) => r == 'deposit-plan' ? '/deposit-plans/report' : '/reports/$r';
 const _groups = ['distributor', 'product', 'zone', 'so', 'depot', 'day', 'month'];
@@ -27,7 +31,14 @@ class _ReportsScreenState extends State<ReportsScreen> {
   Map<String, dynamic>? _data;
   bool _busy = false;
 
-  Map<String, dynamic> get _query => {if (_ranged.contains(_report)) ...{'from': _from, 'to': _to}, if (_report == 'primary-sales') 'groupBy': _group};
+  String _by = 'distributor';
+  String _level = 'distributor';
+  Map<String, dynamic> get _query => {
+        if (_ranged.contains(_report)) ...{'from': _from, 'to': _to},
+        if (_report == 'primary-sales') 'groupBy': _group,
+        if (_report == 'secondary-sales') 'by': _by,
+        if (_report == 'targets') ...{'month': (_to ?? Fmt.apiDate(DateTime.now())).substring(0, 7), 'level': _level},
+      };
 
   Future<void> _run() async {
     setState(() => _busy = true);
@@ -65,7 +76,13 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final lang = context.watch<SessionController>().language;
     final d = _data;
     final cols = (d?['columns'] as List?)?.cast<Map>() ?? [];
-    String label(Map c) => c['key'] == 'label' ? s.t('group.$_group') : (lang == 'ur' ? c['ur'] : c['en']) as String;
+    String label(Map c) => c['key'] == 'label' && _report == 'primary-sales'
+        ? s.t('group.$_group')
+        : c['key'] == 'label' && _report == 'secondary-sales'
+            ? s.t('group.$_by')
+            : c['key'] == 'label' && _report == 'targets'
+                ? s.t('tg.level.$_level')
+                : (lang == 'ur' ? c['ur'] : c['en']) as String;
     String rowLabel(Map r, Map c) {
       if (c['key'] == 'label') return lang == 'ur' ? (r['labelUr'] ?? r['label']) : r['label'];
       if (c['key'] == 'name') return lang == 'ur' ? (r['nameUr'] ?? r['name']) : r['name'];
@@ -87,6 +104,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
               }))),
           if (_report == 'primary-sales')
             SizedBox(width: 200, child: dropdown<String>(s.t('report.groupBy'), _group, {for (final g in _groups) g: s.t('group.$g')}, (v) => setState(() => _group = v!))),
+          if (_report == 'secondary-sales')
+            SizedBox(width: 200, child: dropdown<String>(s.t('report.groupBy'), _by, {for (final g in _secondaryGroups) g: s.t('group.$g')}, (v) => setState(() => _by = v!))),
+          if (_report == 'targets') ...[
+            SizedBox(width: 200, child: dropdown<String>(s.t('tg.level'), _level, {for (final l in ['company', 'zone', 'so', 'distributor', 'salesman']) l: s.t('tg.level.$l')}, (v) => setState(() => _level = v!))),
+            SizedBox(width: 170, child: DateField(label: s.t('tg.month'), value: _to, onChanged: (v) => setState(() => _to = v))),
+          ],
           if (_ranged.contains(_report)) ...[
             SizedBox(width: 170, child: DateField(label: s.t('common.from'), value: _from, onChanged: (v) => setState(() => _from = v))),
             SizedBox(width: 170, child: DateField(label: s.t('common.to'), value: _to, onChanged: (v) => setState(() => _to = v))),

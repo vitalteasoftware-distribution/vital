@@ -23,6 +23,7 @@ import 'payments_screen.dart';
 import 'claims_screen.dart';
 import 'reports_screen.dart';
 import 'plans_screen.dart';
+import 'control_screens.dart';
 
 class _Section {
   const _Section(this.key, this.icon, this.permission, this.builder, {this.group});
@@ -34,7 +35,8 @@ class _Section {
 }
 
 final _sections = <_Section>[
-  _Section('nav.home', Icons.dashboard_outlined, null, () => const HomeScreen()),
+  _Section('nav.home', Icons.home_outlined, null, () => const HomeScreen()),
+  _Section('nav.dashboard', Icons.dashboard_outlined, 'dashboard.view', () => const DashboardScreen()),
   _Section('plan.title', Icons.today_outlined, 'plans.view', () => const PlansScreen(), group: 'group.sales'),
   _Section('nav.orders', Icons.receipt_long_outlined, 'orders.view', () => const OrdersScreen(), group: 'group.sales'),
   _Section('nav.dispatches', Icons.local_shipping_outlined, 'orders.view', () => const DispatchesScreen(), group: 'group.sales'),
@@ -44,6 +46,12 @@ final _sections = <_Section>[
   _Section('nav.payments', Icons.payments_outlined, 'payments.view', () => const PaymentsScreen(), group: 'group.money'),
   _Section('nav.claims', Icons.assignment_return_outlined, 'claims.view', () => const ClaimsScreen(), group: 'group.money'),
   _Section('nav.reports', Icons.bar_chart_outlined, 'reports.view', () => const ReportsScreen(), group: 'group.money'),
+  _Section('nav.targets', Icons.flag_outlined, 'targets.view', () => const TargetsScreen(), group: 'group.control'),
+  _Section('nav.dailyReports', Icons.assignment_outlined, 'dailyreports.view', () => const DailyReportsScreen(), group: 'group.control'),
+  _Section('nav.helpdesk', Icons.support_agent, 'tickets.create', () => const HelpDeskScreen(), group: 'group.control'),
+  _Section('nav.announcements', Icons.campaign_outlined, 'announcements.manage', () => const AnnouncementsScreen(), group: 'group.control'),
+  _Section('nav.monitoring', Icons.monitor_heart_outlined, 'monitoring.view', () => const MonitoringScreen(), group: 'group.control'),
+  _Section('nav.territory', Icons.compare_arrows, 'territory.transfer', () => const TerritoryScreen(), group: 'group.control'),
   _Section('nav.distributors', Icons.store_mall_directory_outlined, 'org.view', () => const DistributorsScreen(), group: 'group.setup'),
   _Section('nav.shops', Icons.storefront_outlined, 'shops.view', () => const ShopsScreen(), group: 'group.setup'),
   _Section('nav.products', Icons.inventory_2_outlined, 'products.view', () => const ProductsScreen(), group: 'group.setup'),
@@ -79,6 +87,7 @@ class _ShellState extends State<Shell> {
           title: Text(s.t('app.office')),
           backgroundColor: Theme.of(context).colorScheme.primaryContainer,
           actions: [
+            const InboxButton(),
             TextButton(onPressed: () => session.setLanguage(session.isUrdu ? 'en' : 'ur'), child: Text(s.t('lang.toggle'))),
             PopupMenuButton<String>(
               tooltip: p.username,

@@ -13,7 +13,7 @@ The full requirements are in the approved SRS (Claude Docs: "Vital Tea Distribut
 | `apps/field/` | Android app for salesmen, Sales Officers, Zonal Managers and distributors (Flutter) |
 | `packages/core/` | Shared Flutter code: API client, login session, English/Urdu text, used by both apps |
 | `scripts/backup.sh` | Nightly database backup with 30-day retention |
-| `docs/` | Deployment guide for IT, Phase 1 setup guide, Phase 2–4 guides |
+| `docs/` | Deployment guide for IT, Phase 1 setup guide, Phase 2–5 guides |
 
 ## Status
 
@@ -23,7 +23,7 @@ The full requirements are in the approved SRS (Claude Docs: "Vital Tea Distribut
 | 2. Company operations | Stock with batches and expiry, transfers, schemes, orders with credit check, dispatch with invoice/gate pass/loading list, receipt and shortage claims, payments and cheques, return claims, reports with Excel export | **Done** |
 | 3. SO and distributor app | Morning deposit plan, Android app for SO/ZM/distributor (orders, payments with slip photo, ledger, receive stock, returns, stock count, salesmen, routes, shops), office plan view and planned-vs-actual report | **Done** |
 | 4. Salesman app | Offline salesman app (van sale, booking, delivery, recovery, returns, new shops, GPS visits), schemes and three discount types, receipts on Bluetooth printer and WhatsApp, vehicle loading, evening day closing, SO/ZM discount confirmation | **Done** |
-| 5. Reports and control | Daily reports, targets, claims, help desk, dashboards | Next |
+| 5. Reports and control | Monthly targets and ranking, SO → ZM → Owner daily report chain, month-end ZM/SO discount claim, help desk, announcements and messages, owner dashboard with alerts, IT monitoring, territory transfer, full report catalogue | **Done** |
 
 ## Run it on a developer machine
 

@@ -1,4 +1,8 @@
 /// English / Urdu text for the apps. Use `S.of(lang).t('key')`.
+library;
+
+part 'strings_phase5.dart';
+
 /// Missing Urdu falls back to English; a missing key shows the key itself (easy to spot in testing).
 class S {
   S._(this.lang);
@@ -11,7 +15,7 @@ class S {
   bool get isUrdu => lang == 'ur';
 
   String t(String key, [Map<String, Object?> params = const {}]) {
-    final entry = _strings[key] ?? _phase2[key] ?? _phase3[key] ?? _phase4[key];
+    final entry = _strings[key] ?? _phase2[key] ?? _phase3[key] ?? _phase4[key] ?? _phase5[key];
     var text = entry == null ? key : (isUrdu ? entry.$2 : entry.$1);
     params.forEach((k, v) => text = text.replaceAll('{$k}', '${v ?? ''}'));
     return text;
