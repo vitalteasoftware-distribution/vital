@@ -141,6 +141,8 @@ export class BillDiscount {
   @Column({ name: 'decided_by', type: 'uuid', nullable: true }) decidedBy: string | null;
   @Column({ name: 'decided_at', type: 'timestamptz', nullable: true }) decidedAt: Date | null;
   @Column({ type: 'varchar', nullable: true }) reason: string | null;
+  /** Set when the discount goes on a month-end ZM/SO claim (SRS 9.4); never claimed twice. */
+  @Column({ name: 'claim_id', type: 'uuid', nullable: true }) claimId: string | null;
 }
 
 /** Delivery of a booked order: full, partial or refused. */

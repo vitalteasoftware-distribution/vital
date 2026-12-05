@@ -89,11 +89,24 @@ export const MESSAGES: Dict = {
   NOT_YOUR_SHOP: { en: 'This shop belongs to another distributor.', ur: 'یہ دکان کسی اور ڈسٹری بیوٹر کی ہے۔' },
   BAD_NUMBER: { en: 'Document number does not belong to this phone.', ur: 'دستاویز نمبر اس فون کا نہیں ہے۔' },
   NOT_AUTHORISER: { en: 'This discount was not given in your name.', ur: 'یہ رعایت آپ کے نام پر نہیں دی گئی۔' },
+  // Phase 5
+  PENDING_DISCOUNTS: {
+    en: '{n} ZM/SO discounts are still waiting for confirmation. Confirm or reject them first.',
+    ur: '{n} ZM/SO رعایتیں ابھی تصدیق کی منتظر ہیں۔ پہلے ان کی تصدیق یا انکار کریں۔',
+  },
+  SAME_DISTRIBUTOR: { en: 'Choose two different distributors.', ur: 'دو مختلف ڈسٹری بیوٹر منتخب کریں۔' },
+  SALESMAN_NOT_SETTLED: {
+    en: '{name} has unsettled days or stock on the vehicle. Settle first.',
+    ur: '{name} کے دن کا حساب باقی ہے یا گاڑی میں اسٹاک ہے۔ پہلے حساب کریں۔',
+  },
 };
 
 /** Entity names used inside NOT_FOUND / ALREADY_EXISTS messages. */
 export const ENTITY_NAMES: Dict = {
   user: { en: 'User', ur: 'یوزر' },
+  ticket: { en: 'Ticket', ur: 'ٹکٹ' },
+  report: { en: 'Report', ur: 'رپورٹ' },
+  transfer: { en: 'Transfer', ur: 'ٹرانسفر' },
   role: { en: 'Role', ur: 'رول' },
   zone: { en: 'Zone', ur: 'زون' },
   depot: { en: 'Depot', ur: 'ڈپو' },
@@ -103,7 +116,6 @@ export const ENTITY_NAMES: Dict = {
   product: { en: 'Product', ur: 'پروڈکٹ' },
   import: { en: 'Import', ur: 'امپورٹ' },
   batch: { en: 'Batch', ur: 'بیچ' },
-  transfer: { en: 'Transfer', ur: 'ٹرانسفر' },
   scheme: { en: 'Scheme', ur: 'اسکیم' },
   order: { en: 'Order', ur: 'آرڈر' },
   dispatch: { en: 'Dispatch', ur: 'ڈسپیچ' },

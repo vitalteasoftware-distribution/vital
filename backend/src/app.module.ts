@@ -47,6 +47,12 @@ import { PlansController } from './modules/plans/plans.controller';
 import { FieldService } from './modules/field/field.service';
 import { FieldController } from './modules/field/field.controller';
 
+import { CommsController, DailyReportsController, DashboardController, TargetsController, TicketsController } from './modules/control/control.controller';
+import { TargetsService } from './modules/control/targets.service';
+import { DailyReportsService } from './modules/control/daily-reports.service';
+import { CommsService } from './modules/control/comms.service';
+import { DashboardService } from './modules/control/dashboard.service';
+
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -70,10 +76,12 @@ import { FieldController } from './modules/field/field.controller';
     HealthController, AuthController, UsersController, RbacController, OrgController,
     ProductsController, SettingsController, AuditController, ImportsController,
     StockController, TransfersController, SchemesController, OrdersController, FilesController, PaymentsController, ClaimsController, ReportsController, PlansController, FieldController,
+    TargetsController, DailyReportsController, TicketsController, CommsController, DashboardController,
   ],
   providers: [
     AuthService, AuditService, SettingsService, ScopeService, OrgService, UsersService, ProductsService, LedgerService, ImportsService,
     StockService, TransfersService, SchemesService, OrdersService, FilesService, PaymentsService, ClaimsService, ReportsService, RoleSeeder, PlansService, FieldService,
+    TargetsService, DailyReportsService, CommsService, DashboardService,
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_FILTER, useClass: AppErrorFilter },
   ],

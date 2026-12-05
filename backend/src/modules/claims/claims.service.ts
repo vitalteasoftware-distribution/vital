@@ -57,6 +57,12 @@ export class ApproveClaimDto {
   @IsOptional() @IsArray() @ValidateNested({ each: true }) @Type(() => ApproveLineDto) lines?: ApproveLineDto[];
   @IsOptional() @IsString() @MaxLength(250) note?: string;
 }
+export class ZmSoClaimDto {
+  @IsUUID() distributorId: string;
+  /** YYYY-MM */
+  @IsString() @MaxLength(7) month: string;
+  @IsOptional() @IsString() @MaxLength(250) note?: string;
+}
 export class ClaimQuery extends PageQuery {
   @IsOptional() @IsString() status?: string;
   @IsOptional() @IsString() type?: string;
@@ -82,6 +88,64 @@ export class ClaimsService {
   }
 
   /** Return of damaged/expired stock; valued at today's distributor price per pack/sachet. */
+  /**
+   * Month-end ZM/SO discount claim (SRS 9.4): every confirmed ZM/SO discount of the month for one distributor
+   * that is not on a claim yet. Pending discounts must be decided first.
+   */
+  async zmSoPreview(distributorId: string, month: string, user: AuthUser) {
+    if (!/^\d{4}-\d{2}$/.test(month)) throw new AppError('VALIDATION_FAILED', 422);
+    await this.scope.assertDistributor(user, distributorId);
+    const rows: Array<{ id: string; status: string; amount: string; bill_no: string; bill_at: Date; shop: string; shop_ur: string | null; by_id: string; by_name: string; by_name_ur: string | null; by_role: string; percent: string | null; note: string | null }> = await this.ds.query(
+      `SELECT d.id, d.status, d.amount, b.bill_no, b.bill_at, s.shop_name AS shop, s.shop_name_ur AS shop_ur, u.id AS by_id, u.full_name AS by_name, u.full_name_ur AS by_name_ur,
+              r.code AS by_role, d.percent, d.note
+         FROM bill_discounts d JOIN shop_bills b ON b.id = d.bill_id JOIN shops s ON s.id = b.shop_id JOIN users u ON u.id = d.authorised_by JOIN roles r ON r.id = u.role_id
+        WHERE d.type = 'zm_so' AND d.claim_id IS NULL AND b.distributor_id = $1 AND to_char(b.bill_at + interval '5 hours', 'YYYY-MM') = $2
+        ORDER BY b.bill_at`,
+      [distributorId, month],
+    );
+    const claimable = rows.filter((r) => r.status === 'confirmed' || r.status === 'applied');
+    const lines = claimable.map((r) => ({
+      discountId: r.id, date: new Date(r.bill_at.getTime() + 5 * 3600_000).toISOString().slice(0, 10), billNo: r.bill_no, shop: r.shop, shopUr: r.shop_ur,
+      authorisedBy: { id: r.by_id, name: r.by_name, nameUr: r.by_name_ur, role: r.by_role }, percent: r.percent === null ? null : Number(r.percent), note: r.note, amount: toRupees(Number(r.amount)),
+    }));
+    const sumOf = (role: string) => Math.round(lines.filter((l) => l.authorisedBy.role === role).reduce((a, l) => a + l.amount, 0) * 100) / 100;
+    return {
+      distributorId, month, lines,
+      pending: rows.filter((r) => r.status === 'pending').length,
+      rejected: rows.filter((r) => r.status === 'rejected').length,
+      subtotals: { so: sumOf('so'), zm: sumOf('zm') },
+      total: Math.round(lines.reduce((a, l) => a + l.amount, 0) * 100) / 100,
+    };
+  }
+
+  async createZmSo(dto: ZmSoClaimDto, user: AuthUser) {
+    const pv = await this.zmSoPreview(dto.distributorId, dto.month, user);
+    if (pv.pending > 0) throw new AppError('PENDING_DISCOUNTS', 409, { n: pv.pending });
+    if (!pv.lines.length) throw new AppError('EMPTY_LINES', 422);
+    const id = await this.ds.transaction(async (m) => {
+      const d = await m.getRepository(Distributor).findOneByOrFail({ id: dto.distributorId });
+      const claim = await m.getRepository(Claim).save(
+        m.getRepository(Claim).create({
+          claimNo: await nextDocNo(m, 'CLM'), type: 'zm_so_discount', distributorId: d.id, depotId: d.depotId, status: 'submitted', claimDate: today(),
+          claimedAmount: toPaisa(pv.total), refType: 'month', note: [dto.month, dto.note].filter(Boolean).join(' · '),
+          statusHistory: [{ status: 'submitted', at: new Date().toISOString(), by: user.id }], createdBy: user.id,
+        }),
+      );
+      await m.getRepository(ClaimLine).insert(
+        pv.lines.map((l) => ({
+          claimId: claim.id, qtyInner: 0, reason: l.authorisedBy.role, amount: toPaisa(l.amount),
+          description: `${l.date} · ${l.billNo} · ${l.shop} · ${l.authorisedBy.role.toUpperCase()} ${l.authorisedBy.name}${l.percent != null ? ` · ${l.percent}%` : ''}`,
+        })),
+      );
+      // A discount goes on one claim only; guard against two SOs claiming at the same moment.
+      const res = await m.query(`UPDATE bill_discounts SET claim_id = $1 WHERE id = ANY($2) AND claim_id IS NULL`, [claim.id, pv.lines.map((l) => l.discountId)]);
+      if ((Array.isArray(res) ? res[1] : res) !== pv.lines.length) throw new AppError('INVALID_STATE', HttpStatus.CONFLICT, { entity: 'claim', status: 'changed' });
+      await this.audit.log({ actor: user, action: 'create', entity: 'claim', entityId: claim.id, after: { type: 'zm_so_discount', month: dto.month, total: pv.total, lines: pv.lines.length } }, m);
+      return claim.id;
+    });
+    return this.get(id, user);
+  }
+
   async createReturn(dto: CreateReturnClaimDto, user: AuthUser) {
     await this.scope.assertDistributor(user, dto.distributorId);
     if (!dto.lines.length) throw new AppError('EMPTY_LINES', 422);

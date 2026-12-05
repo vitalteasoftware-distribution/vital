@@ -17,6 +17,7 @@ import { StoredFile } from '../modules/files/stored-file.entity';
 import { Payment } from '../modules/payments/payment.entity';
 import { Claim, ClaimLine } from '../modules/claims/claim.entities';
 import { DepositPlanLine } from '../modules/plans/plan.entities';
+import { Announcement, AnnouncementRead, DailyReport, Notification, TerritoryTransfer, Target, Ticket, TicketMessage } from '../modules/control/control.entities';
 import { BillDiscount, DiscountRule, LoadLine, LoadSheet, SalesmanDay, ShopBill, ShopBillLine, ShopDelivery, ShopReceipt, ShopReturn, SyncEvent, Visit } from '../modules/field/field.entities';
 
 export const ENTITIES = [
@@ -29,4 +30,6 @@ export const ENTITIES = [
   DepositPlanLine,
   // Phase 4
   SalesmanDay, LoadSheet, LoadLine, ShopBill, ShopBillLine, BillDiscount, ShopDelivery, ShopReceipt, ShopReturn, Visit, SyncEvent, DiscountRule,
+  // Phase 5
+  Target, DailyReport, Ticket, TicketMessage, Announcement, AnnouncementRead, Notification, TerritoryTransfer,
 ];
