@@ -5,6 +5,7 @@ import { Product, ProductPrice } from './product.entities';
 import { PriceDto, ProductDto, ProductQuery, UpdateProductDto } from './products.dto';
 import { AppError } from '../../common/app-error';
 import { AuthUser } from '../../common/auth-user';
+import { FilesService } from '../files/files.service';
 import { AuditService } from '../audit/audit.service';
 import { toPaisa, toRupees } from '../../common/money';
 import { pageOf } from '../../common/pagination';
@@ -32,6 +33,7 @@ export class ProductsService {
     @InjectRepository(Product) private readonly products: Repository<Product>,
     @InjectRepository(ProductPrice) private readonly prices: Repository<ProductPrice>,
     private readonly audit: AuditService,
+    private readonly files: FilesService,
   ) {}
 
   /** Latest price on or before the date, for many products at once. */
@@ -69,6 +71,7 @@ export class ProductsService {
 
   async create(dto: ProductDto, actor: AuthUser) {
     if (await this.products.exists({ where: { code: dto.code } })) throw AppError.exists('product', 'code');
+    if (dto.imageFileId) await this.files.assertUsable(dto.imageFileId, actor);
     return this.ds.transaction(async (m) => {
       const repo = m.getRepository(Product);
       const saved = await repo.save(repo.create(dto));
@@ -82,6 +85,7 @@ export class ProductsService {
       const repo = m.getRepository(Product);
       const before = await repo.findOneBy({ id });
       if (!before) throw AppError.notFound('product');
+      if (dto.imageFileId && dto.imageFileId !== before.imageFileId) await this.files.assertUsable(dto.imageFileId, actor);
       if (dto.code && dto.code !== before.code && (await repo.exists({ where: { code: dto.code } }))) throw AppError.exists('product', 'code');
       const saved = await repo.save({ ...before, ...dto });
       await this.audit.log({ actor, action: 'update', entity: 'product', entityId: id, before, after: saved }, m);

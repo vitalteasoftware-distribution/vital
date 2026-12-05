@@ -6,6 +6,8 @@ import 'package:vital_core/vital_core.dart';
 import '../screens/login.dart';
 import '../screens/phase5.dart';
 import '../ui.dart';
+import 'images.dart';
+import 'picker.dart';
 import 'pricing.dart';
 import 'receipt.dart';
 import 'store.dart';
@@ -344,6 +346,16 @@ class BillScreen extends StatefulWidget {
 
 class _BillScreenState extends State<BillScreen> {
   final List<_Line> _lines = [];
+
+  @override
+  void initState() {
+    super.initState();
+    // Straight to the product photos: most bills start with picking products.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _addProduct(context.read<SalesmanStore>());
+    });
+  }
+
   String? _approver;
   bool _zmPct = true, _distPct = true;
   final _zm = TextEditingController(), _dist = TextEditingController(), _paid = TextEditingController(), _note = TextEditingController();
@@ -360,28 +372,46 @@ class _BillScreenState extends State<BillScreen> {
     return priceBill(input, st.prices, st.schemes, zmSo: zm, dist: di);
   }
 
+  /// Opens the photo grid; the salesman taps a product, chooses CTN or Loose and types how many.
   Future<void> _addProduct(SalesmanStore st) async {
-    final lang = context.session.language;
-    final picked = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      builder: (c) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.7,
-        builder: (c, sc) => ListView(controller: sc, children: [
-          // Van sale: what is on the vehicle comes first.
-          for (final p in [...st.products.where((p) => !_lines.any((l) => l.productId == p['id']))]
-            ..sort((a, b) => widget.kind == 'van_sale' ? (st.vehicleQty(b['id']) > 0 ? 1 : 0) - (st.vehicleQty(a['id']) > 0 ? 1 : 0) : 0))
-            ListTile(
-              title: Text(productName(p, lang)),
-              subtitle: Text('${Fmt.money(p['priceOuter'], symbol: false)} / ${S.of(lang).t('unit.${p['outerUnit']}')} · ${Fmt.money(p['priceInner'], symbol: false)} / ${S.of(lang).t('unit.${p['innerUnit']}')}'),
-              trailing: widget.kind == 'van_sale' ? Ltr(qtyText(p, st.vehicleQty(p['id']), lang)) : null,
-              onTap: () => Navigator.pop(c, p['id'] as String),
-            ),
-        ]),
+    final s = S.of(context.session.language);
+    final r = await openSm<Map<String, Qty>>(
+      context,
+      ProductGridScreen(
+        title: s.t(widget.kind == 'van_sale' ? 'bill.vanSale' : 'bill.booking'),
+        initial: {for (final l in _lines) l.productId: Qty(l.outer, l.inner)},
+        vanSale: widget.kind == 'van_sale',
       ),
     );
-    if (picked != null) setState(() => _lines.add(_Line(picked)));
+    if (r == null) return;
+    setState(() {
+      for (final e in r.entries) {
+        final l = _lines.where((x) => x.productId == e.key).firstOrNull;
+        if (e.value.isEmpty) {
+          if (l != null) _lines.remove(l);
+        } else if (l != null) {
+          l.outer = e.value.outer;
+          l.inner = e.value.inner;
+        } else {
+          _lines.add(_Line(e.key)
+            ..outer = e.value.outer
+            ..inner = e.value.inner);
+        }
+      }
+    });
+  }
+
+  Future<void> _editLine(SalesmanStore st, _Line l) async {
+    final r = await pickUnitAndQty(context, st.product(l.productId)!, Qty(l.outer, l.inner), showVehicle: widget.kind == 'van_sale');
+    if (r == null) return;
+    setState(() {
+      if (r.isEmpty) {
+        _lines.remove(l);
+      } else {
+        l.outer = r.outer;
+        l.inner = r.inner;
+      }
+    });
   }
 
   Future<void> _save(SalesmanStore st, PricedBill b) async {
@@ -474,17 +504,6 @@ class _BillScreenState extends State<BillScreen> {
     });
     final canSave = b != null && !_saving && !(overCredit && mode == 'block') && !overCap;
 
-    Widget qtyField(int value, String label, ValueChanged<int> on) => SizedBox(
-          width: 88,
-          child: TextFormField(
-            initialValue: value == 0 ? '' : '$value',
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            textAlign: TextAlign.center,
-            decoration: deco(label).copyWith(isDense: true),
-            onChanged: (v) => setState(() => on(int.tryParse(v) ?? 0)),
-          ),
-        );
     Widget amountRow(String label, int paisa, {bool bold = false, bool minus = false}) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 2),
           child: Row(children: [
@@ -509,27 +528,32 @@ class _BillScreenState extends State<BillScreen> {
           Builder(builder: (context) {
             final p = st.product(l.productId)!;
             final onV = st.vehicleQty(l.productId);
-            final need = l.outer * (p['innerPerOuter'] as num).toInt() + l.inner;
+            final per = (p['innerPerOuter'] as num).toInt();
+            final need = l.outer * per + l.inner;
+            final amount = l.outer * toPaisaD(p['priceOuter']) + l.inner * toPaisaD(p['priceInner']);
             return Card(
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    Expanded(child: Text(productName(p, lang), style: const TextStyle(fontWeight: FontWeight.w600))),
-                    IconButton(icon: const Icon(Icons.close), onPressed: () => setState(() => _lines.remove(l))),
+              child: InkWell(
+                onTap: () => _editLine(st, l),
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Row(children: [
+                    ProductPhoto(product: p, size: 56),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(nameOf(p, lang), style: const TextStyle(fontWeight: FontWeight.w600)),
+                        Text(qtyLabel(s, p, Qty(l.outer, l.inner)), style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.bold, fontSize: 15)),
+                        if (van) Text(s.t('bill.onVehicle', {'q': qtyText(p, onV, lang)}), style: TextStyle(fontSize: 11, color: need > onV ? Colors.red : Colors.grey.shade700)),
+                      ]),
+                    ),
+                    Ltr(_m(amount), style: const TextStyle(fontWeight: FontWeight.bold)),
+                    const Icon(Icons.edit, size: 18, color: Colors.grey),
                   ]),
-                  Row(children: [
-                    qtyField(l.outer, s.t('unit.${p['outerUnit']}'), (v) => l.outer = v),
-                    const SizedBox(width: 8),
-                    qtyField(l.inner, s.t('unit.${p['innerUnit']}'), (v) => l.inner = v),
-                    const Spacer(),
-                    if (van) Text(s.t('bill.onVehicle', {'q': qtyText(p, onV, lang)}), style: TextStyle(fontSize: 12, color: need > onV ? Colors.red : Colors.grey.shade700)),
-                  ]),
-                ]),
+                ),
               ),
             );
           }),
-        OutlinedButton.icon(onPressed: () => _addProduct(st), icon: const Icon(Icons.add), label: Text(s.t('bill.addProduct'))),
+        FilledButton.tonalIcon(style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)), onPressed: () => _addProduct(st), icon: const Icon(Icons.grid_view), label: Text(s.t('bill.addProduct'))),
         if (short) Padding(padding: const EdgeInsets.only(top: 6), child: Text(s.t('bill.notEnough'), style: const TextStyle(color: Colors.orange))),
         if (b != null) ...[
           for (final f in b.lines.where((x) => x.isFree))
@@ -835,39 +859,21 @@ class _ReturnScreenState extends State<ReturnScreen> {
 
   Future<void> _add(SalesmanStore st) async {
     final s = S.of(context.session.language);
-    final lang = context.session.language;
-    String? pid;
-    String reason = 'expired';
-    final qty = TextEditingController();
-    final ok = await showDialog<bool>(
+    final r = await openSm<Map<String, Qty>>(context, ProductGridScreen(title: s.t('ret.title'), initial: const {}, looseOnly: true));
+    final picked = (r ?? {}).entries.where((e) => e.value.inner > 0).toList();
+    if (picked.isEmpty || !mounted) return;
+    final reason = await showModalBottomSheet<String>(
       context: context,
-      builder: (d) => StatefulBuilder(
-        builder: (d, set) => AlertDialog(
-          title: Text(s.t('ret.title')),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            DropdownButtonFormField<String>(
-              isExpanded: true,
-              decoration: deco(s.t('qty.product')),
-              items: [for (final p in st.products) DropdownMenuItem(value: p['id'] as String, child: Text(productName(p, lang), overflow: TextOverflow.ellipsis))],
-              onChanged: (v) => set(() => pid = v),
-            ),
-            gap(),
-            TextField(controller: qty, keyboardType: TextInputType.number, decoration: deco(pid == null ? s.t('qty.inner') : s.t('unit.${st.product(pid!)!['innerUnit']}'))),
-            gap(),
-            SegmentedButton<String>(
-              segments: [ButtonSegment(value: 'expired', label: Text(s.t('reason.expired'))), ButtonSegment(value: 'damaged', label: Text(s.t('reason.damaged')))],
-              selected: {reason},
-              onSelectionChanged: (v) => set(() => reason = v.first),
-            ),
-          ]),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(d), child: Text(s.t('common.cancel'))),
-            FilledButton(onPressed: () => Navigator.pop(d, pid != null && (int.tryParse(qty.text) ?? 0) > 0), child: Text(s.t('common.add'))),
-          ],
-        ),
+      builder: (c) => SafeArea(
+        child: Wrap(children: [
+          ListTile(title: Text(s.t('ret.reason'), style: Theme.of(c).textTheme.titleMedium)),
+          ListTile(leading: const Icon(Icons.event_busy), title: Text(s.t('reason.expired')), onTap: () => Navigator.pop(c, 'expired')),
+          ListTile(leading: const Icon(Icons.broken_image), title: Text(s.t('reason.damaged')), onTap: () => Navigator.pop(c, 'damaged')),
+        ]),
       ),
     );
-    if (ok == true) setState(() => _lines.add((productId: pid!, qty: int.parse(qty.text), reason: reason)));
+    if (reason == null) return;
+    setState(() => _lines.addAll([for (final e in picked) (productId: e.key, qty: e.value.inner, reason: reason)]));
   }
 
   int _amount(SalesmanStore st) => _settlement == 'replace' ? 0 : _lines.fold(0, (a, l) => a + (st.prices[l.productId]?.priceInner ?? 0) * l.qty);

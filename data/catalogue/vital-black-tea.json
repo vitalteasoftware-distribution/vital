@@ -1,0 +1,38 @@
+{
+  "source": "Multan A Market Commission circular, 28-Nov-2026 to 12-Dec-2026 (Black Tea sheet), best-selling Vital items",
+  "offerValidFrom": "2026-11-28",
+  "offerValidTo": "2026-12-12",
+  "notes": [
+    "packPerCarton and distributorPrice are not in the circular: to be filled in.",
+    "Row 4 of the circular says 8400 grams for '5000 Grm Cafe Pack D1'; taken as 5000 g. Please confirm.",
+    "Row 21 (13 g) shows Trade Offer 0 but Net Price 25.2 (Trade 28.2): taken as an offer of Rs 3. Please confirm.",
+    "Rows 16 and 17 are both '170 Grm Cafe Pouch' with different prices; kept as two products A and B.",
+    "The 11 g sachet is sold loose by the bundle; sachets per bundle not given, so its bundle weight is blank.",
+    "Photos come from vitalshop.pk; items without a photo there show a size tile until a photo is added."
+  ],
+  "products": [
+    {"code": "VT-BUNDLE-L",    "nameEn": "Bundle Pack Large",                    "nameUr": "بنڈل پیک بڑا",                 "grams": 3135, "unit": "pack",   "photo": null,          "retail": 6450, "trade": 5949, "offer": 0},
+    {"code": "VT-BUNDLE-S",    "nameEn": "Bundle Pack Small",                    "nameUr": "بنڈل پیک چھوٹا",               "grams": 1865, "unit": "pack",   "photo": null,          "retail": 3860, "trade": 3532, "offer": 0},
+    {"code": "VT-5000-CAFE",   "nameEn": "Vital 5000 Grm Cafe Pack",             "nameUr": "وائٹل 5000 گرام کیفے پیک",      "grams": 5000, "unit": "pack",   "photo": "cafe.png",    "retail": 9000, "trade": 9000, "offer": 0},
+    {"code": "VT-5000-D1-A",   "nameEn": "5000 Grm Cafe Pack D1 (8400)",         "nameUr": "5000 گرام کیفے پیک D1 (8400)",  "grams": 5000, "unit": "pack",   "photo": "cafe.png",    "retail": 8400, "trade": 8400, "offer": 0},
+    {"code": "VT-5000-D1-B",   "nameEn": "5000 Grm Cafe Pack D1 (8200)",         "nameUr": "5000 گرام کیفے پیک D1 (8200)",  "grams": 5000, "unit": "pack",   "photo": "cafe.png",    "retail": 8200, "trade": 8200, "offer": 0},
+    {"code": "VT-1600-INST",   "nameEn": "1600 Grm Institution Pack",            "nameUr": "1600 گرام انسٹیٹیوشن پیک",      "grams": 1600, "unit": "pack",   "photo": null,          "retail": 3200, "trade": 3000, "offer": 100},
+    {"code": "VT-900-ZIP",     "nameEn": "Vital Tea 900 Grm Zipper Pack",        "nameUr": "وائٹل ٹی 900 گرام زپر پیک",     "grams": 900,  "unit": "pack",   "photo": "zipper.png",  "retail": 1850, "trade": 1740, "offer": 40},
+    {"code": "VT-470",         "nameEn": "Vital Tea 470 Grm Pack",               "nameUr": "وائٹل ٹی 470 گرام پیک",         "grams": 470,  "unit": "pack",   "photo": "hardpack.png","retail": 1000, "trade": 940,  "offer": 40},
+    {"code": "VT-900-INST",    "nameEn": "Vital Tea 900 Grm Pack Institution",   "nameUr": "وائٹل ٹی 900 گرام انسٹیٹیوشن",  "grams": 900,  "unit": "pack",   "photo": null,          "retail": 1680, "trade": 1680, "offer": 0},
+    {"code": "VT-425-CAFE",    "nameEn": "Vital Tea 425 Grm Cafe Pack",          "nameUr": "وائٹل ٹی 425 گرام کیفے پیک",    "grams": 425,  "unit": "pack",   "photo": "cafe.png",    "retail": 820,  "trade": 820,  "offer": 0},
+    {"code": "VT-430-ECO",     "nameEn": "Vital Tea 430 Grm Economy Pack",       "nameUr": "وائٹل ٹی 430 گرام اکانومی پیک", "grams": 430,  "unit": "pack",   "photo": "economy.png", "retail": 950,  "trade": 900,  "offer": 20},
+    {"code": "VT-425-JAR",     "nameEn": "Vital Tea 425 Grm Jar",                "nameUr": "وائٹل ٹی 425 گرام جار",         "grams": 425,  "unit": "pack",   "photo": "jar.png",     "retail": 1150, "trade": 1080, "offer": 20},
+    {"code": "VT-350-ZIP",     "nameEn": "Vital Tea 350 Grm Zipper Pack",        "nameUr": "وائٹل ٹی 350 گرام زپر پیک",     "grams": 350,  "unit": "pack",   "photo": "zipper.png",  "retail": 750,  "trade": 700,  "offer": 15},
+    {"code": "VT-350-TIN",     "nameEn": "Vital Tea 350 Grm Tin Pack",           "nameUr": "وائٹل ٹی 350 گرام ٹن پیک",      "grams": 350,  "unit": "pack",   "photo": "tin.png",     "retail": 920,  "trade": 870,  "offer": 20},
+    {"code": "VT-170",         "nameEn": "Vital Tea 170 Grm Pack",               "nameUr": "وائٹل ٹی 170 گرام پیک",         "grams": 170,  "unit": "pack",   "photo": "hardpack.png","retail": 400,  "trade": 378,  "offer": 8},
+    {"code": "VT-170-CAFE-A",  "nameEn": "Vital Tea 170 Grm Cafe Pouch (A)",     "nameUr": "وائٹل ٹی 170 گرام کیفے پاؤچ (A)","grams": 170,  "unit": "pack",   "photo": "cafe.png",    "retail": 390,  "trade": 350,  "offer": 20},
+    {"code": "VT-170-CAFE-B",  "nameEn": "Vital Tea 170 Grm Cafe Pouch (B)",     "nameUr": "وائٹل ٹی 170 گرام کیفے پاؤچ (B)","grams": 170,  "unit": "pack",   "photo": "cafe.png",    "retail": 370,  "trade": 335,  "offer": 0},
+    {"code": "VT-85",          "nameEn": "Vital Tea 85 Grm Pack",                "nameUr": "وائٹل ٹی 85 گرام پیک",          "grams": 85,   "unit": "pack",   "photo": "hardpack.png","retail": 200,  "trade": 188,  "offer": 4},
+    {"code": "VT-45",          "nameEn": "Vital Tea 45 Grm Pack",                "nameUr": "وائٹل ٹی 45 گرام پیک",          "grams": 45,   "unit": "pack",   "photo": "hardpack.png","retail": 100,  "trade": 94,   "offer": 4},
+    {"code": "VT-24",          "nameEn": "Vital Tea 24 Grm Pack",                "nameUr": "وائٹل ٹی 24 گرام پیک",          "grams": 24,   "unit": "pack",   "photo": "hardpack.png","retail": 50,   "trade": 47,   "offer": 3},
+    {"code": "VT-13",          "nameEn": "Vital Tea 13 Grm Pack",                "nameUr": "وائٹل ٹی 13 گرام پیک",          "grams": 13,   "unit": "pack",   "photo": "hardpack.png","retail": 30,   "trade": 28.2, "offer": 3},
+    {"code": "VT-11-SACHET",   "nameEn": "Vital Tea 11 Grm Sachet",              "nameUr": "وائٹل ٹی 11 گرام ساشے",         "grams": 11,   "unit": "bundle", "photo": null,          "retail": 200,  "trade": 176,  "offer": 8,  "perBundle": null},
+    {"code": "VT-05-SACHET",   "nameEn": "Vital Tea 05 Grm Sachet (45 bundle)",  "nameUr": "وائٹل ٹی 5 گرام ساشے (45 بنڈل)", "grams": 5,    "unit": "bundle", "photo": null,          "retail": 100,  "trade": 88,   "offer": 6,  "perBundle": 45}
+  ]
+}

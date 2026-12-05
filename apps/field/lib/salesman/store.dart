@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 import 'package:vital_core/vital_core.dart';
 
+import 'images.dart';
 import 'pricing.dart';
 
 const _uuid = Uuid();
@@ -70,6 +71,7 @@ class SalesmanStore extends ChangeNotifier {
     }
     _timer = Timer.periodic(const Duration(minutes: 3), (_) => sync(quiet: true));
     notifyListeners();
+    unawaited(ProductImages.instance.ensure(api, products.map((x) => x['imageFileId'] as String?)));
   }
 
   Future<void> save() async {
@@ -116,6 +118,8 @@ class SalesmanStore extends ChangeNotifier {
       records.removeWhere((r) => !(r['at'] as String).startsWith(today) && r['synced'] == true);
       lastError = null;
       lastSync = DateTime.now();
+      // Product photos for the order screen, kept on the phone.
+      unawaited(ProductImages.instance.ensure(api, products.map((x) => x['imageFileId'] as String?)));
       await save();
       return true;
     } on ApiException catch (e) {

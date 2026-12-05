@@ -9,7 +9,7 @@ export class FilesController {
   constructor(private readonly files: FilesService) {}
 
   @Post()
-  @RequirePermissions('payments.create', 'claims.create', 'payments.verify')
+  @RequirePermissions('payments.create', 'claims.create', 'payments.verify', 'products.manage', 'tickets.create')
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 6 * 1024 * 1024 } }))
   upload(@UploadedFile() file: Express.Multer.File, @CurrentUser() u: AuthUser) {
     return this.files.save(file, u);

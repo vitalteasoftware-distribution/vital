@@ -198,6 +198,18 @@ const Map<String, (String, String)> _phase5 = {
   'report.shop-returns': ('Shop returns', 'دکانوں سے واپسی'),
   'report.targets': ('Targets and ranking', 'ٹارگٹ اور درجہ بندی'),
 
+  // Product photo picker
+  'pick.ctn': ('CTN', 'کارٹن'),
+  'pick.loose': ('Loose', 'کھلا'),
+  'pick.search': ('Search product', 'پروڈکٹ تلاش کریں'),
+  'pick.onVehicle': ('On vehicle', 'گاڑی میں'),
+  'pick.done': ('Done', 'مکمل'),
+  'pick.items': ('{n} products', '{n} پروڈکٹس'),
+  'unit.bundle': ('Bundle', 'بنڈل'),
+  'product.photo': ('Photo', 'تصویر'),
+  'product.photoAdd': ('Add photo', 'تصویر لگائیں'),
+  'product.photoChange': ('Change photo', 'تصویر تبدیل کریں'),
+
   // Field app menu
   'more.dailyReport': ('My daily report', 'میری روزانہ رپورٹ'),
   'more.teamReports': ('Team reports', 'ٹیم کی رپورٹس'),

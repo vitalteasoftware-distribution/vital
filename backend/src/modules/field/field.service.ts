@@ -147,7 +147,7 @@ export class FieldService {
         .filter((p) => prices.get(p.id))
         .map((p) => ({
           id: p.id, code: p.code, nameEn: p.nameEn, nameUr: p.nameUr, outerUnit: p.outerUnit, innerUnit: p.innerUnit, innerPerOuter: p.innerPerOuter,
-          innerWeightG: p.innerWeightG, priceOuter: toRupees(prices.get(p.id)!.shopPriceOuter), priceInner: toRupees(prices.get(p.id)!.shopPriceInner),
+          innerWeightG: p.innerWeightG, imageFileId: p.imageFileId, mrpInner: prices.get(p.id)!.mrpInner == null ? null : toRupees(prices.get(p.id)!.mrpInner!), priceOuter: toRupees(prices.get(p.id)!.shopPriceOuter), priceInner: toRupees(prices.get(p.id)!.shopPriceInner),
         })),
       schemes: trade.map((s) => ({ id: s.id, code: s.code, nameEn: s.nameEn, nameUr: s.nameUr, type: s.type, rule: s.rule, combinable: s.combinable, productIds: s.productIds })),
       approvers,

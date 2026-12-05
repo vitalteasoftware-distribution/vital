@@ -41,11 +41,13 @@ export class FilesService {
     return { id: saved.id, fileName: saved.fileName, mime, size: saved.size };
   }
 
-  /** The uploader, or anyone who can see the payment/claim the file is attached to. */
+  /** The uploader, anyone signed in for product photos, or anyone who can see the payment/claim/ticket the file is attached to. */
   async read(id: string, user: AuthUser) {
     const f = await this.repo.findOneBy({ id });
     if (!f) throw AppError.notFound('file');
-    if (f.createdBy !== user.id) {
+    const [photo] = await this.repo.query(`SELECT 1 FROM products WHERE image_file_id = $1 LIMIT 1`, [id]);
+    const [ticket] = photo ? [null] : await this.repo.query(`SELECT 1 FROM tickets WHERE screenshot_file_id = $1 LIMIT 1`, [id]);
+    if (f.createdBy !== user.id && !photo && !(ticket && user.permissions.includes('tickets.manage'))) {
       const [ref] = await this.repo.query(
         `SELECT distributor_id FROM payments WHERE proof_file_id = $1
          UNION ALL SELECT distributor_id FROM claims WHERE $1 = ANY(photo_file_ids) LIMIT 1`,

@@ -44,7 +44,7 @@ export const IMPORT_SPECS: Record<ImportType, { title: string; needsCutoff: bool
       { key: 'name_en', required: true, en: 'Name (English)', ur: 'نام (انگریزی)' },
       { key: 'name_ur', en: 'Name (Urdu)', ur: 'نام (اردو)' },
       { key: 'outer_unit', required: true, allowed: ['carton', 'bag'], en: 'carton / bag', ur: 'کارٹن / بیگ' },
-      { key: 'inner_unit', required: true, allowed: ['pack', 'sachet'], en: 'pack / sachet', ur: 'پیک / ساشے' },
+      { key: 'inner_unit', required: true, allowed: ['pack', 'sachet', 'bundle'], en: 'pack / sachet / bundle', ur: 'پیک / ساشے / بنڈل' },
       { key: 'inner_per_outer', required: true, type: 'int', en: 'Packs or sachets in one carton/bag', ur: 'ایک کارٹن/بیگ میں پیک یا ساشے' },
       { key: 'inner_weight_g', required: true, type: 'number', en: 'Weight of one pack/sachet in grams', ur: 'ایک پیک/ساشے کا وزن گرام میں' },
       { key: 'barcode', en: 'Barcode', ur: 'بار کوڈ' },

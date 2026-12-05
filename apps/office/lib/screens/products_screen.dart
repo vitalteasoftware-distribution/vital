@@ -5,6 +5,8 @@ import 'package:vital_core/vital_core.dart';
 import '../widgets/common.dart';
 import '../widgets/form_dialog.dart';
 import '../widgets/paged_table.dart';
+import '../widgets/phase2.dart';
+import 'package:flutter/foundation.dart';
 
 class ProductsScreen extends StatefulWidget {
   const ProductsScreen({super.key});
@@ -42,7 +44,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                     outer = v!;
                     inner = outer == 'bag' ? 'sachet' : 'pack';
                   })),
-              dropdown<String>(s.t('product.inner'), inner, {'pack': s.t('unit.pack'), 'sachet': s.t('unit.sachet')}, (v) => inner = v!),
+              dropdown<String>(s.t('product.inner'), inner, {'pack': s.t('unit.pack'), 'sachet': s.t('unit.sachet'), 'bundle': s.t('unit.bundle')}, (v) => inner = v!),
             ),
             Focus(
               onFocusChange: (_) => set(() {}),
@@ -150,6 +152,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
           load: (p, ps, q) => context.api.get('/products', {'page': p, 'pageSize': ps, 'q': q}),
           onTap: session.can('products.manage') ? _edit : null,
           columns: [
+            Col(s.t('product.photo'), (r) => ProductThumb(fileId: r['imageFileId'])),
             Col(s.t('common.code'), (r) => Ltr(r['code'])),
             Col(s.t('common.name'), (r) => Text(nameOf(r, lang))),
             Col(s.t('product.packing'), (r) => Text('${unit(r)} × ${r['innerWeightG']}g')),
@@ -159,11 +162,45 @@ class _ProductsScreenState extends State<ProductsScreen> {
             Col(s.t('price.shopInnerShort'), (r) => Ltr(price(r, 'shopPriceInner')), numeric: true),
             Col(s.t('common.status'), (r) => StatusChip(s.t(r['active'] == true ? 'common.active' : 'common.inactive'),
                 color: r['active'] == true ? Colors.green : Colors.grey)),
+            if (session.can('products.manage'))
+              Col('', (r) => IconButton(
+                    tooltip: s.t(r['imageFileId'] == null ? 'product.photoAdd' : 'product.photoChange'),
+                    onPressed: () async {
+                      final id = await pickAndUpload(context);
+                      if (id == null || !context.mounted) return;
+                      final ok = await context.guard(() => context.api.patch('/products/${r['id']}', {'imageFileId': id}));
+                      if (ok != null) _table.currentState?.reload();
+                    },
+                    icon: const Icon(Icons.add_photo_alternate_outlined),
+                  )),
             if (session.can('prices.manage'))
               Col('', (r) => IconButton(tooltip: s.t('price.set'), onPressed: () => _price(r), icon: const Icon(Icons.price_change_outlined))),
           ],
         ),
       ),
     ]);
+  }
+}
+
+
+/// Small product photo for tables (loaded once per session).
+class ProductThumb extends StatelessWidget {
+  const ProductThumb({super.key, required this.fileId, this.size = 40});
+  final String? fileId;
+  final double size;
+  static final Map<String, Future<Uint8List>> _cache = {};
+
+  @override
+  Widget build(BuildContext context) {
+    final id = fileId;
+    if (id == null) return SizedBox(width: size, height: size, child: const Icon(Icons.image_not_supported_outlined, color: Colors.grey));
+    return SizedBox(
+      width: size,
+      height: size,
+      child: FutureBuilder<Uint8List>(
+        future: _cache[id] ??= context.api.getBytes('/files/$id'),
+        builder: (context, snap) => snap.hasData ? Image.memory(snap.data!, fit: BoxFit.contain) : const SizedBox(),
+      ),
+    );
   }
 }

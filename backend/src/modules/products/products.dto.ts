@@ -1,4 +1,4 @@
-import { IsBoolean, IsDateString, IsIn, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, Matches, MaxLength, Min } from 'class-validator';
+import { IsBoolean, IsDateString, IsIn, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, IsUUID, Matches, MaxLength, Min } from 'class-validator';
 import { PartialType } from '@nestjs/mapped-types';
 import { PageQuery } from '../../common/pagination';
 
@@ -7,12 +7,13 @@ export class ProductDto {
   @IsString() @IsNotEmpty() @MaxLength(120) nameEn: string;
   @IsOptional() @IsString() @MaxLength(120) nameUr?: string | null;
   @IsIn(['carton', 'bag']) outerUnit: 'carton' | 'bag';
-  @IsIn(['pack', 'sachet']) innerUnit: 'pack' | 'sachet';
+  @IsIn(['pack', 'sachet', 'bundle']) innerUnit: 'pack' | 'sachet' | 'bundle';
   @IsInt() @Min(1) innerPerOuter: number;
   @IsNumber({ maxDecimalPlaces: 3 }) @Min(0.001) innerWeightG: number;
   @IsOptional() @IsString() @MaxLength(40) barcode?: string | null;
   @IsOptional() @IsInt() sortOrder?: number;
   @IsOptional() @IsBoolean() active?: boolean;
+  @IsOptional() @IsUUID() imageFileId?: string | null;
 }
 export class UpdateProductDto extends PartialType(ProductDto) {}
 

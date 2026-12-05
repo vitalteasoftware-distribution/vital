@@ -111,10 +111,7 @@ class S {
     'home.products': ('Products', 'پروڈکٹس'),
     'home.shops': ('Shops', 'دکانیں'),
     'home.outstanding': ('Distributor balance (total)', 'ڈسٹری بیوٹر بیلنس (کل)'),
-    'home.phaseNote': (
-      'Company operations: stock, transfers, orders, dispatch, payments, claims and reports. The Android apps for SOs, distributors and salesmen come in Phases 3 and 4.',
-      'کمپنی آپریشنز: اسٹاک، ٹرانسفر، آرڈر، ڈسپیچ، ادائیگیاں، کلیمز اور رپورٹس۔ SO، ڈسٹری بیوٹر اور سیلز مین کی اینڈرائیڈ ایپس فیز 3 اور 4 میں آئیں گی۔'
-    ),
+    'home.phaseNote': ('All five phases are installed: office, SO/ZM/distributor app, salesman app, reports and control.', 'پانچوں مراحل نصب ہیں: آفس، SO/ZM/ڈسٹری بیوٹر ایپ، سیلز مین ایپ، رپورٹس اور کنٹرول۔'),
 
     // Zones & depots
     'zone.title': ('Zones', 'زون'),
